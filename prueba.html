@@ -161,6 +161,9 @@
     padding: 8px 12px; font: inherit; font-size: 14px; cursor: pointer; }
   .opcion.elegida { background: var(--acento); border-color: var(--acento); color: white; }
   input.copiado { color: var(--suave); font-style: italic; } /* se llenó solo con la serie anterior */
+  .ayuda-registro { font-size: 12px; color: var(--suave); margin: 0 0 6px; }
+  .fila-serie.encabezado { font-size: 11px; color: var(--suave); text-transform: uppercase; letter-spacing: .03em; margin-bottom: -2px; }
+  .fila-serie.encabezado span { padding-left: 4px; }
   pre.resumen-texto { white-space: pre-wrap; font-size: 13px; background: var(--fondo); padding: 10px; border-radius: 8px; }
 </style>
 </head>
@@ -178,7 +181,7 @@
 <nav class="tabs" id="tabs"></nav>
 <main id="contenido"></main>
 <!-- Número de versión: cambia en cada subida. Sirve para saber si el navegador muestra la última (caché). -->
-<footer class="version">v. 29/11 · prueba</footer>
+<footer class="version">v. 29/11 · 23:00 · prueba</footer>
 
 <script>
 /* =========================================================
@@ -2100,6 +2103,8 @@ const BIBLIOTECA = {
    --------------------------------------------------------- */
 const ETAPA6 = {
   id: "etapa6-fin-de-anio",
+  semana: 1,
+  desde: "2026-11-23",
   etapa: "Etapa 6 · Bloque de fin de año",
   fechas: "Semana 1 · desde el 23 nov 2026",
   reglas: [
@@ -2798,6 +2803,446 @@ const ETAPA6 = {
   ]
 };
 
+/* ---------------------------------------------------------
+   ETAPA 6 · SEMANA 2 (30/11 - 4/12/2026)
+   Mismos días y mismos calentamientos que la semana 1; cambian cargas,
+   rangos de reps y reglas. Lo que es igual a la semana 1 se toma de ahí
+   (comoSemana1) para no copiarlo dos veces; lo que cambia se escribe acá.
+   --------------------------------------------------------- */
+// Bloque igual al de la semana 1, sin la etiqueta NUEVO (ya no es nuevo).
+// `cambios` permite retocar un ejercicio por su id o el propio bloque.
+function comoSemana1(d, b, cambios = {}) {
+  const bloque = ETAPA6.dias[d].bloques[b];
+  return {
+    ...bloque,
+    ...(cambios.bloque || {}),
+    ejercicios: bloque.ejercicios.map(({ nuevo, ...e }) => ({ ...e, ...(cambios[e.id] || {}) }))
+  };
+}
+
+const MOLESTIA_LUMBAR = { etiqueta: "Molestia en la zona lumbar (0 a 10)", placeholder: "0 = nada" };
+const siVasJusto = items => ({
+  titulo: "⏱ Si vas justo de tiempo",
+  items: [...items, "Se sacan series del final. Nunca se acortan los descansos, y el ejercicio principal con sus aproximaciones no se toca."]
+});
+
+const ETAPA6_S2 = {
+  id: "etapa6-fin-de-anio",
+  semana: 2,
+  clave: "etapa6-fin-de-anio-s2",
+  desde: "2026-11-30",
+  etapa: "Etapa 6 · Bloque de fin de año",
+  fechas: "Semana 2 · 30 nov - 4 dic 2026",
+  rirEn: "primera-ultima",   // RIR en la 1.ª y en la última serie de todo el trabajo principal
+  reglas: [
+    "<b>RIR</b> = cuántas reps más te salían con buena técnica al terminar la serie. El RIR pautado es el mínimo: ninguna serie baja de ese número. Como la carga es la misma en todas las series, la última es la más dura: es la que tiene que llegar al RIR pautado. <b>Anotá el RIR de la primera serie y el de la última.</b>",
+    "<b>Rango de reps</b> (por ejemplo, 8-12): con la misma carga, buscá sumar reps cada semana. Cuando completes todas las series en el máximo del rango y las últimas 2 reps te cuesten de verdad, la semana siguiente sube la carga y volvés a empezar desde el mínimo del rango, ahora con más peso. Una rep cuenta solo si sale con la misma técnica que las primeras.",
+    "<b>Principales: regla tras la 1.ª serie.</b> Hacé la 1.ª serie con la carga indicada y fijate cuántas reps te sobraban (es el RIR de la 1.ª). Esa respuesta decide la carga de las series siguientes (está en cada ejercicio). Para subir, además: sin molestia lumbar y con la técnica de siempre. Si con la carga más alta la 2.ª serie te sale con RIR 1 o menos, volvé a la carga inicial en la 3.ª y la 4.ª.",
+    "Los kg que anotás pasan solos a la serie siguiente: si cambiás la carga, corregilos. Cada serie cuenta cuando escribís las reps.",
+    "Descansos con cronómetro. Al final, tocá «Terminar sesión».",
+    "Si aparece dolor lumbar o en una articulación (no cansancio muscular), parás el ejercicio, lo anotás y lo revisamos."
+  ],
+  dias: [
+    // ---------------- LUNES ----------------
+    {
+      nombre: "Lunes · Tren inferior",
+      duracion: "~75 min",
+      info: [siVasJusto([
+        "Primero: Extensión de cuádriceps + curl femoral acostado: 2 rondas en lugar de 3.",
+        "Después: Sentadilla búlgara con mancuernas: 3 series en lugar de 4."
+      ])],
+      preguntas: [MOLESTIA_LUMBAR],
+      bloques: [
+        comoSemana1(0, 0, { "snap-down": { nota: "Caé suave y frená quieto, sin rebotar." } }),
+        {
+          ...ETAPA6.dias[0].bloques[1],
+          ejercicios: [
+            { id: "pogo-jumps", dosis: "2×12 · descanso 45 s", nota: "Tobillos firmes a 90°, rebote corto." },
+            {
+              id: "salto-cajon",
+              dosis: "4×5 · cajón de 30-40 cm · descanso 60-90 s",
+              nota: "Aterrizaje suave y silencioso; si hace ruido o caés en sentadilla profunda, bajá el cajón. Bajá caminando, no saltando.",
+              anotar: [{ etiqueta: "Altura del cajón que usaste", placeholder: "cm" }]
+            },
+            { id: "salto-horizontal-caida", dosis: "3×3 · descanso 60-90 s", nota: "Caé y quedate quieto 2 s antes del siguiente." }
+          ],
+          cierre: {
+            titulo: "🎥 Grabate",
+            texto: "Filmá el salto al cajón, de frente y de costado: celular apoyado a la altura de la cadera, a 2-3 m, con el cuerpo entero en la imagen. Si tu celular tiene cámara lenta, usala. Mandáselo a Enzo."
+          }
+        },
+        {
+          nombre: "3 · Bloque principal",
+          principal: true,
+          ejercicios: [
+            {
+              id: "sentadilla-barra",
+              destacado: true,
+              series: "4",
+              reps: "6",
+              carga: "90 kg en la 1.ª serie",
+              rir: "2-3",
+              descanso: "2-3 min",
+              previo: "Aproximaciones (no se anotan): 20 kg × 8 · 45 kg × 5 · 60 kg × 3 · 75 kg × 1. <br><b>Después de la 1.ª serie</b> (¿cuántas te sobraban?): 4 o más → 95 kg · 3 → 90 kg · 2 o menos → 85 kg. <br>Para subir a 95: sin molestia lumbar y con la técnica de siempre. Si con 95 la 2.ª serie te sale con RIR 1 o menos, volvé a 90.",
+              indicaciones: ETAPA6.dias[0].bloques[2].ejercicios[0].indicaciones
+            },
+            {
+              id: "sentadilla-bulgara-mancuernas",
+              series: "4",
+              reps: "8-12 por pierna",
+              carga: "10 kg c/u",
+              rir: "2",
+              descanso: "90 s",
+              previo: "Si en la 1.ª serie no llegás a 8 por pierna, o llegás a 8 sin margen, pasá a 7,5 kg. Buscá sumar reps semana a semana.",
+              indicaciones: ETAPA6.dias[0].bloques[2].ejercicios[1].indicaciones
+            },
+            {
+              id: "peso-muerto-rumano-barra",
+              series: "3",
+              reps: "8",
+              carga: "60 kg",
+              rir: "2-3",
+              descanso: "90 s",
+              indicaciones: ETAPA6.dias[0].bloques[2].ejercicios[2].indicaciones
+            },
+            {
+              id: "extension-cuadriceps",
+              grupo: "A1",
+              series: "3",
+              reps: "12-15",
+              carga: "40 kg",
+              rir: "1-2 · última al fallo",
+              descanso: "Sin descanso → A2",
+              previo: "Superserie: hacés extensión e inmediatamente curl, y recién ahí descansás 90 s. <br><b>Última vuelta al fallo:</b> antes de empezarla, anotá cuántas creés que te van a salir y después cuántas salieron.",
+              indicaciones: ["Recorrido completo y la bajada lenta."],
+              anotar: [
+                { etiqueta: "Serie al fallo · ¿cuántas adivinaste?", placeholder: "reps" },
+                { etiqueta: "Serie al fallo · ¿cuántas salieron?", placeholder: "reps" }
+              ]
+            },
+            {
+              id: "curl-femoral-acostado",
+              grupo: "A2",
+              series: "3",
+              reps: "12-15",
+              carga: "30 kg",
+              rir: "1-2",
+              descanso: "90 s al terminar el par",
+              indicaciones: ["Va justo después de la extensión, sin pausa.", "Recorrido completo y la bajada lenta."]
+            }
+          ]
+        },
+        comoSemana1(0, 3)
+      ]
+    },
+    // ---------------- MARTES ----------------
+    {
+      nombre: "Martes · Pecho y tríceps",
+      objetivo: "Fuerza en banca + hipertrofia.",
+      duracion: "~75 min",
+      info: [siVasJusto([
+        "Primero: Aperturas con mancuernas: 2 series en lugar de 3.",
+        "Después: Press francés + tríceps en polea: 2 rondas en lugar de 3.",
+        "Por último: Press inclinado con mancuernas: 3 series en lugar de 4."
+      ])],
+      preguntas: [MOLESTIA_LUMBAR],
+      bloques: [
+        comoSemana1(1, 0),
+        {
+          nombre: "2 · Bloque principal",
+          principal: true,
+          ejercicios: [
+            {
+              id: "press-banca-barra",
+              destacado: true,
+              series: "4",
+              reps: "6",
+              carga: "60 kg en la 1.ª serie",
+              rir: "2-3",
+              descanso: "2-3 min",
+              previo: "Aproximaciones (no se anotan): barra sola × 10 · 40 kg × 5 · 50 kg × 3. <br><b>Después de la 1.ª serie</b> (¿cuántas te sobraban?): 4 o más → 62,5 kg · 3 → 60 kg · 2 o menos → 57,5 kg. <br>Para subir: sin molestias y con la técnica de siempre. Si con 62,5 la 2.ª serie te sale con RIR 1 o menos, volvé a 60. <br>Si en el gimnasio no hay discos de 1,25, con 4 o más te quedás en 60.",
+              indicaciones: ETAPA6.dias[1].bloques[1].ejercicios[0].indicaciones
+            },
+            {
+              id: "press-inclinado-mancuernas",
+              series: "4",
+              reps: "8-12",
+              carga: "20 kg c/u",
+              rir: "3",
+              descanso: "90 s",
+              indicaciones: [
+                "Banco a unos 30°.",
+                "Bajá hasta sentir el pecho estirado y empujá juntando las mancuernas arriba.",
+                "Buscá sumar reps con la misma carga."
+              ]
+            },
+            {
+              id: "paralelas",
+              series: "3",
+              reps: "7",
+              carga: "Peso corporal",
+              rir: "2",
+              descanso: "90 s",
+              previo: "En kg poné 0. Anotá las reps reales de cada serie, aunque en la última no llegues a 7 (ej.: 7 · 7 · 6), sin hacer reps feas.",
+              indicaciones: [
+                "Bajá hasta que el brazo quede paralelo al suelo, no más.",
+                "Tronco algo inclinado hacia adelante."
+              ]
+            },
+            {
+              id: "aperturas-mancuernas",
+              series: "3",
+              reps: "10-15",
+              carga: "15 kg c/u",
+              rir: "2",
+              descanso: "90 s",
+              previo: "Carga nueva: es esperable que salgan 10-11.",
+              indicaciones: [
+                "Banco plano.",
+                "Codos apenas flexionados y fijos.",
+                "Abajo controlá y no rebotes: ahí el hombro está más expuesto."
+              ]
+            },
+            {
+              id: "press-frances-barra-ez",
+              grupo: "A1",
+              series: "3",
+              reps: "8-12",
+              carga: "20 kg",
+              rir: "2",
+              descanso: "Sin descanso → A2",
+              previo: "Superserie: hacés A1 y pasás directo a A2, sin descanso; descansás 90 s después de A2. Anotá las reps de cada ejercicio por separado.",
+              indicaciones: [
+                "Codos quietos apuntando al techo, la barra baja hacia la frente.",
+                "No al fallo (cuidamos el codo). Nunca menos de 8."
+              ]
+            },
+            {
+              id: "triceps-polea",
+              grupo: "A2",
+              series: "3",
+              reps: "12-20",
+              carga: "35 kg",
+              rir: "2",
+              descanso: "90 s al terminar el par",
+              indicaciones: [
+                "Extensión hacia abajo: codos pegados al cuerpo, extendé del todo abajo.",
+                "Las últimas 2 reps de cada serie tienen que costarte de verdad."
+              ]
+            }
+          ]
+        },
+        comoSemana1(1, 2)
+      ]
+    },
+    // ---------------- MIÉRCOLES ----------------
+    {
+      ...ETAPA6.dias[2],   // objetivo, alerta, "Dónde y qué llevar" y reglas: iguales a la semana 1
+      preguntas: [
+        { etiqueta: "Molestias durante la carrera (0 a 10)", placeholder: "0 = nada" },
+        { etiqueta: "¿Dónde?", placeholder: "tibia, Aquiles, rodilla, lumbar…" }
+      ],
+      bloques: [
+        comoSemana1(2, 0),
+        comoSemana1(2, 1, {
+          "salto-patinador": { nota: "Caé a una pierna y quedate quieto 2 s." },
+          bloque: { cierre: { titulo: "🎥 Video obligatorio", texto: "Mandame un video del salto de patinador, de frente. Falta el de la semana 1." } }
+        }),
+        {
+          nombre: "3 · Carrera-caminata",
+          nota: "Por la rambla. Si aparece una molestia de más de 3/10 en tibia, Aquiles, rodilla o zona lumbar, o una que empeora al correr: <b>cortá y avisá</b>.",
+          ejercicios: [
+            {
+              id: "carrera-caminata",
+              dosis: "4 × (4 min trotando + 1 min caminando) · 16 min corriendo en total",
+              nota: "Ritmo en el que puedas hablar con frases completas. Si sentís que pisás pesado: pasos más cortos y más rápidos.",
+              anotar: [
+                { etiqueta: "¿Completaste el formato?", opciones: ["Sí, completo", "Lo corté antes"] },
+                { etiqueta: "Si lo cortaste: ¿hasta dónde llegaste?", placeholder: "ej.: 3 de 4" },
+                { etiqueta: "Ritmo (si el reloj lo da)", placeholder: "min/km" },
+                { etiqueta: "Pulsaciones (si el reloj las da)", placeholder: "media / máx." }
+              ]
+            }
+          ]
+        },
+        comoSemana1(2, 3),
+        {
+          nombre: "5 · Pasadas",
+          nota: "Al 70-80 %: rápido y suelto, como para ir a buscar una pelota. A · en cuesta (la preferida): 40-50 m. B · en llano, si no encontrás subida: 30-40 m. C · si no hay pasto ni subida: ese día no las hacés.",
+          ejercicios: [
+            {
+              id: "pasadas",
+              dosis: "5 repeticiones · bajada caminando + ≈ 90 s",
+              nota: "Cronometrá cada una entre dos marcas: tienen que salir parecidas (±1 s). Si una sale claramente más lenta, terminás ahí.",
+              anotar: ETAPA6.dias[2].bloques[4].ejercicios[0].anotar
+            }
+          ]
+        },
+        comoSemana1(2, 5)
+      ]
+    },
+    // ---------------- JUEVES ----------------
+    {
+      nombre: "Jueves · Trap bar, espalda y bíceps",
+      preguntaCierre: "¿Qué ejercicio te costó más? ¿Cómo te sentiste en general? ¿Alguna molestia?",
+      duracion: "~75 min",
+      // Lo del día siguiente a la carrera se pregunta acá, porque al terminar el miércoles todavía no se sabe
+      antes: [{ etiqueta: "Molestias al día siguiente de la carrera (0 a 10) y dónde", placeholder: "0 = nada · ej.: 2 tibia" }],
+      info: [siVasJusto([
+        "Primero: Curl con barra EZ + curl inclinado: 2 rondas en lugar de 3.",
+        "Después: Remo en polea baja: 2 series en lugar de 3."
+      ])],
+      preguntas: [MOLESTIA_LUMBAR],
+      bloques: [
+        comoSemana1(3, 0),
+        {
+          nombre: "2 · Peso muerto con trap bar",
+          principal: true,
+          ejercicios: [
+            {
+              id: "peso-muerto-trap-bar",
+              destacado: true,
+              series: "4",
+              reps: "6",
+              carga: "110 kg en la 1.ª serie (con la barra)",
+              rir: "2-3",
+              descanso: "2-3 min (máx. 3)",
+              previo: "Aproximaciones (no se anotan): 60 kg × 6 · 80 kg × 3 · 95 kg × 1. <br><b>Después de la 1.ª serie</b> (¿cuántas te sobraban?): 4 o más → 115 kg · 3 → 110 kg · 2 o menos → 105 kg. <br>Para subir: sin molestia lumbar y con la técnica de siempre. Si con 115 la 2.ª serie te sale con RIR 1 o menos, volvé a 110. <br>Anotá el <b>peso total, con la barra incluida</b>. Si no sabés cuánto pesa la barra, anotá solo los discos y marcalo abajo.",
+              indicaciones: [
+                ...ETAPA6.dias[3].bloques[1].ejercicios[0].indicaciones,
+                "Straps si se te escapa la barra antes de que se canse la espalda."
+              ],
+              anotar: [
+                { etiqueta: "Los kg que anotaste…", opciones: ["Incluyen la barra", "Son solo los discos"] },
+                { etiqueta: "¿Usaste straps?", opciones: ["No", "Sí"] }
+              ]
+            }
+          ]
+        },
+        {
+          nombre: "3 · Espalda",
+          nota: ETAPA6.dias[3].bloques[2].nota,
+          principal: true,
+          ejercicios: [
+            {
+              id: "jalon-pecho",
+              series: "4",
+              reps: "8-10",
+              carga: "50 kg",
+              rir: "2",
+              descanso: "90 s",
+              indicaciones: ETAPA6.dias[3].bloques[2].ejercicios[0].indicaciones
+            },
+            {
+              id: "remo-pecho-apoyado-mancuernas",
+              series: "3",
+              reps: "8-12",
+              carga: "17,5 kg c/u",
+              rir: "2",
+              descanso: "90 s",
+              indicaciones: [...ETAPA6.dias[3].bloques[2].ejercicios[1].indicaciones, "Buscá sumar reps con la misma carga."]
+            },
+            {
+              id: "remo-polea-baja-barra-ancha",
+              series: "3",
+              reps: "10-15",
+              carga: "50 kg",
+              rir: "2",
+              descanso: "90 s",
+              indicaciones: [...ETAPA6.dias[3].bloques[2].ejercicios[2].indicaciones, "Buscá sumar reps con la misma carga."]
+            }
+          ]
+        },
+        {
+          nombre: "4 · Bíceps · serie compuesta",
+          nota: ETAPA6.dias[3].bloques[3].nota,
+          principal: true,
+          ejercicios: [
+            {
+              id: "curl-barra-ez",
+              grupo: "A1",
+              series: "3",
+              reps: "8-10",
+              carga: "25 kg",
+              rir: "2",
+              descanso: "Sin descanso → A2",
+              indicaciones: ETAPA6.dias[3].bloques[3].ejercicios[0].indicaciones
+            },
+            {
+              id: "curl-inclinado-mancuernas",
+              grupo: "A2",
+              series: "3",
+              reps: "8-12",
+              carga: "12 kg c/u",
+              rir: "2",
+              descanso: "90 s al terminar el par",
+              previo: "Carga nueva: es esperable que salgan 8-9.",
+              indicaciones: ETAPA6.dias[3].bloques[3].ejercicios[1].indicaciones
+            }
+          ]
+        },
+        comoSemana1(3, 4)
+      ]
+    },
+    // ---------------- VIERNES ----------------
+    {
+      nombre: "Viernes · Sentadilla frontal, press militar y WOD",
+      preguntaCierre: "¿Qué te costó más? ¿Cómo te sentiste en general? ¿Alguna molestia?",
+      duracion: "~75 min",
+      info: [
+        { titulo: "🏋️ WOD de la semana 2", items: ["Te lo paso el jueves 3/12, según cómo venga la semana. Hasta entonces el día no lo tiene."] },
+        siVasJusto([
+          "Primero: Abdominales: 2 rondas en lugar de 3.",
+          "Después: WOD: 12 min en lugar de 15."
+        ])
+      ],
+      preguntas: [MOLESTIA_LUMBAR],
+      bloques: [
+        comoSemana1(4, 0, { bloque: { cierre: undefined } }),
+        {
+          nombre: "2 · Sentadilla frontal",
+          principal: true,
+          nota: ETAPA6.dias[4].bloques[1].nota,
+          ejercicios: [
+            {
+              id: "sentadilla-frontal",
+              destacado: true,
+              series: "3",
+              reps: "8",
+              carga: "60 kg",
+              rir: "3",
+              descanso: "2-3 min",
+              previo: "Aproximaciones (no se anotan): barra sola × 8 · 40 kg × 5 · 50 kg × 3. <br><b>En esta no se sube:</b> si después de una serie te sobraban 2 o menos, bajá 5 kg.",
+              indicaciones: ETAPA6.dias[4].bloques[1].ejercicios[0].indicaciones,
+              anotar: [{ etiqueta: "¿Qué agarre usaste?", opciones: ["A · dedos debajo", "B · brazos cruzados"] }]
+            }
+          ]
+        },
+        {
+          nombre: "3 · Press militar",
+          principal: true,
+          nota: ETAPA6.dias[4].bloques[2].nota,
+          ejercicios: [
+            {
+              id: "press-militar-barra",
+              series: "4",
+              reps: "6",
+              carga: "40 kg en la 1.ª serie",
+              rir: "2-3",
+              descanso: "2-3 min",
+              previo: "Aproximaciones (no se anotan): 20 kg × 8 · 30 kg × 4 · 35 kg × 2. <br><b>Después de la 1.ª serie</b> (¿cuántas te sobraban?): 4 o más → 42,5 kg · 3 → 40 kg · 2 o menos → 37,5 kg. <br>Para subir: sin molestia lumbar y con la técnica de siempre. Si con 42,5 la 2.ª serie te sale con RIR 1 o menos, volvé a 40. <br>Si en el gimnasio no hay discos de 1,25, con 4 o más te quedás en 40.",
+              indicaciones: ETAPA6.dias[4].bloques[2].ejercicios[0].indicaciones
+            }
+          ]
+        },
+        // 4 · WOD: pendiente (lo pasa el entrenador el jueves 3/12)
+        comoSemana1(4, 4),
+        comoSemana1(4, 5)
+      ]
+    }
+  ]
+};
+
 const ADAPTACION = {
   id: "etapa5-adaptacion",
   etapa: "Etapa 5 · Semana de adaptación",
@@ -3418,8 +3863,8 @@ const ADAPTACION = {
   ]
 };
 
-// Lista de etapas: la primera es la que se abre al entrar.
-const RUTINAS = [ETAPA6, ADAPTACION];
+// Lista de etapas y semanas. Al entrar se abre la semana que va por fecha (ver rutinaQueToca).
+const RUTINAS = [ETAPA6_S2, ETAPA6, ADAPTACION];
 // RUTINA = la etapa que se está mirando ahora. Cambia con el selector.
 let RUTINA = RUTINAS[0];
 
@@ -3494,31 +3939,71 @@ function tarjetaPrincipal(ej, idEj) {
    Cada ejercicio principal tiene una fila por serie
    (peso y reps) + el RIR de la última serie.
    --------------------------------------------------------- */
+// RIR (30/11): tres formas de pedirlo, según el ejercicio.
+//   'ultima'         → una casilla abajo: "RIR de la última serie" (lo de siempre)
+//   'todas'          → una casilla en cada serie (rirPorSerie: true)
+//   'primera-ultima' → casilla en la 1.ª serie + casilla abajo para la última (semana 2)
+// La semana puede traer un valor por defecto (rirEn) para todo su trabajo principal.
+const modoRir = ej => ej.rirPorSerie ? 'todas' : (ej.rirEn || 'ultima');
+const rirEnFila = (modo, s) => modo === 'todas' || (modo === 'primera-ultima' && s === 1);
+
 function formularioRegistro(ej, idEj) {
   const cantidadSeries = parseInt(ej.series) || 3;   // "4" → 4 ; "2-3" → 2
   const nombreSerie = ej.grupo ? 'Vuelta' : 'Serie'; // en una superserie hablamos de vueltas
-  let filas = '';
+  const modo = modoRir(ej);
+  // Encabezado de columnas: cuando ya escribió, el placeholder desaparece y no se sabe qué es cada casilla
+  let filas = `
+      <div class="fila-serie encabezado${modo !== 'ultima' ? ' con-rir' : ''}"><span></span><span>kg</span><span>reps</span>${modo === 'todas' ? '<span>RIR</span>' : modo === 'primera-ultima' ? '<span>RIR 1.ª</span>' : ''}</div>`;
   for (let s = 1; s <= cantidadSeries; s++) {
     filas += `
-      <div class="fila-serie${ej.rirPorSerie ? ' con-rir' : ''}">
+      <div class="fila-serie${modo !== 'ultima' ? ' con-rir' : ''}">
         <span>${nombreSerie} ${s}</span>
         <input inputmode="decimal" placeholder="kg" data-id="${idEj}-s${s}-peso">
         <input inputmode="numeric" placeholder="reps" data-id="${idEj}-s${s}-reps">
-        ${ej.rirPorSerie ? `<input inputmode="numeric" placeholder="RIR" data-id="${idEj}-s${s}-rir">` : ''}
+        ${rirEnFila(modo, s) ? `<input inputmode="numeric" placeholder="RIR" data-id="${idEj}-s${s}-rir">` : (modo !== 'ultima' ? '<span></span>' : '')}
       </div>`;
   }
-  // Si el ejercicio pide RIR en cada serie, no hace falta la fila de "RIR de la última"
-  const filaRir = ej.rirPorSerie ? '' : `
+  // Si el ejercicio pide RIR en cada serie, no hace falta la fila de "RIR de la última".
+  // El RIR de abajo se guarda en la última serie que hizo (si cortó antes por tiempo, en esa).
+  const filaRir = modo === 'todas' ? '' : `
       <div class="fila-rir">
-        <span>RIR de la última ${nombreSerie.toLowerCase()}</span>
+        <span>RIR de la última ${nombreSerie.toLowerCase()} que hiciste</span>
         <input inputmode="numeric" placeholder="RIR" data-id="${idEj}-rir">
       </div>`;
+  const ayuda = `<p class="ayuda-registro">${modo === 'primera-ultima' ? `Anotá el RIR de la 1.ª ${nombreSerie.toLowerCase()} y el de la última. ` : ''}Los kg pasan solos a la ${nombreSerie.toLowerCase()} siguiente; la ${nombreSerie.toLowerCase()} cuenta cuando escribís las reps.</p>`;
   return `
     <div class="registro">
       <div class="registro-titulo">📝 Lo que hiciste</div>
+      ${ayuda}
       ${filas}
       ${filaRir}
     </div>`;
+}
+
+// SERIES DE UN EJERCICIO (30/11): una sola función que dice qué series hizo y con qué RIR.
+// La usan el guardado, el aviso de lo que falta y los dos resúmenes, así no se contradicen.
+// Una serie cuenta como HECHA cuando tiene reps: los kg pueden haber pasado solos de la anterior.
+function seriesDe(ej, idEj) {
+  const total = parseInt(ej.series) || 3;
+  const modo = modoRir(ej);
+  const lista = [];
+  for (let s = 1; s <= total; s++) {
+    const reps = valor(`${idEj}-s${s}-reps`);
+    lista.push({
+      numero: s,
+      kg: valor(`${idEj}-s${s}-peso`),
+      kgCopiado: !!copiados[`${idEj}-s${s}-peso`],
+      reps,
+      hecha: !!reps,
+      rir: rirEnFila(modo, s) ? valor(`${idEj}-s${s}-rir`) : ''
+    });
+  }
+  const hechas = lista.filter(x => x.hecha);
+  const ultima = hechas[hechas.length - 1];
+  const rirAbajo = valor(`${idEj}-rir`);
+  // El RIR de abajo va a la última serie hecha (si esa es la 1.ª y ya tiene el suyo, gana el de la fila)
+  if (modo !== 'todas' && ultima && rirAbajo && !ultima.rir) ultima.rir = rirAbajo;
+  return { total, modo, lista, hechas, ultima };
 }
 
 /* ---------------------------------------------------------
@@ -3527,11 +4012,11 @@ function formularioRegistro(ej, idEj) {
    los kg de la pesa rusa, los segundos del L-sit...
    Cada campo es un dato { etiqueta, placeholder }.
    --------------------------------------------------------- */
-function camposAnotar(campos, idBase) {
+function camposAnotar(campos, idBase, titulo = '📝 Anotá') {
   if (!campos) return '';
   return `
     <div class="registro">
-      <div class="registro-titulo">📝 Anotá</div>
+      <div class="registro-titulo">${titulo}</div>
       ${campos.map((c, k) => c.opciones ? `
         <div class="fila-anotar con-opciones">
           <span>${c.etiqueta}</span>
@@ -3619,13 +4104,16 @@ document.addEventListener('input', e => {
   guardarLocal('campos-copiados', copiados);
   if (pantalla.tipo === 'paso') encolarEjercicioActual();
   if (pantalla.tipo === 'dia' && id.includes('-antes-')) encolarAntes(pantalla.indice);
+  if (pantalla.tipo === 'cierre' && id.includes('-cierre-')) encolarCierre(pantalla.indice);
 });
 
-// LA SERIE SIGUIENTE COPIA LA ANTERIOR: si en la serie 1 pone 65 kg, las series 2, 3 y 4
-// se llenan con 65. Solo toca las que están vacías o que se habían llenado solas:
-// lo que Rodrigo escribió a mano nunca se pisa. Vale para kg y reps (el RIR no se copia).
+// LOS KG PASAN A LA SERIE SIGUIENTE: si en la serie 1 pone 90 kg, las series 2, 3 y 4
+// arrancan en 90; si en la 2.ª cambia a 95, la 3.ª y la 4.ª pasan a 95. Solo toca las que
+// están vacías o que se habían llenado solas: lo escrito a mano nunca se pisa.
+// Desde la semana 2 (30/11) solo se copian los kg: las reps cambian de serie a serie con los
+// rangos, y escribirlas es lo que confirma que la serie se hizo. El RIR tampoco se copia.
 function copiarALasSiguientes(id, texto) {
-  const m = id.match(/^(.*)-s(\d+)-(peso|reps)$/);
+  const m = id.match(/^(.*)-s(\d+)-(peso)$/);
   if (!m || pantalla.tipo !== 'paso') return;
   const [, idEj, n, campo] = m;
   const paso = pasosDelDia(pantalla.indice).find(q => q.idEj === idEj);
@@ -3667,10 +4155,12 @@ function grupoDePantalla(pasos, k) {
 
 function pasosDelDia(indice) {
   const dia = RUTINA.dias[indice];
-  const base = `${RUTINA.id}-d${indice}`;
+  const base = claveDia(indice);
   const pasos = [];
   dia.bloques.forEach((bloque, b) => {
     bloque.ejercicios.map(resolver).forEach((ej, e) => {
+      // La semana puede decir cómo se pide el RIR en todo su trabajo principal (rirEn)
+      if (bloque.principal && RUTINA.rirEn && !ej.rirEn && !ej.rirPorSerie) ej.rirEn = RUTINA.rirEn;
       pasos.push({
         ej, bloque, b, e,
         posicion: `b${b}-e${e}`,
@@ -3683,7 +4173,9 @@ function pasosDelDia(indice) {
   return pasos;
 }
 
-const claveDia = indice => `${RUTINA.id}-d${indice}`;
+// Clave de cada día en el móvil. Con semanas (30/11), cada semana tiene su propia clave
+// ("etapa6-fin-de-anio-s2-d0"), así lo anotado en una semana nunca aparece en otra.
+const claveDia = indice => `${RUTINA.clave || RUTINA.id}-d${indice}`;
 const sesionDe = indice => sesionesAbiertas[claveDia(indice)];
 const fechaLocal = () => new Date().toLocaleDateString('sv-SE'); // "2026-11-24"
 
@@ -3783,6 +4275,7 @@ function empezarSesion(indice) {
     id: crypto.randomUUID(),          // el id lo crea el móvil: así funciona aunque no haya internet
     dia: dia.nombre,
     rutina_id: RUTINA.id,
+    semana: RUTINA.semana || null,
     fecha: fechaLocal(),
     inicio: new Date().toISOString(),
     paso: 0,
@@ -3893,11 +4386,16 @@ function faltantes(indice) {
     if (!sesion.hechos[p.posicion]) return;   // lo no marcado ya sale en "Quedaron sin marcar"
     const que = [];
     if (p.bloque.principal) {
-      const total = parseInt(p.ej.series) || 3;
-      const conDatos = [];
-      for (let s = 1; s <= total; s++) if (valor(`${p.idEj}-s${s}-peso`) || valor(`${p.idEj}-s${s}-reps`)) conDatos.push(s);
-      if (!conDatos.length) que.push('kg y reps');
-      else if (p.ej.rirPorSerie ? conDatos.some(s => !valor(`${p.idEj}-s${s}-rir`)) : !valor(`${p.idEj}-rir`)) que.push('RIR');
+      const { modo, lista, hechas, ultima } = seriesDe(p.ej, p.idEj);
+      // kg escritos a mano sin reps: casi seguro se olvidó las reps (los copiados no cuentan)
+      const sinReps = lista.filter(x => x.kg && !x.kgCopiado && !x.reps).map(x => x.numero);
+      if (!hechas.length) que.push('kg y reps');
+      else {
+        if (sinReps.length) que.push(`reps de la serie ${sinReps.join(' y ')}`);
+        if (modo === 'todas' && hechas.some(x => !x.rir)) que.push('RIR');
+        if (modo === 'primera-ultima' && lista[0].hecha && !lista[0].rir) que.push('RIR de la 1.ª serie');
+        if (modo !== 'todas' && !ultima.rir && !(modo === 'primera-ultima' && ultima.numero === 1)) que.push('RIR de la última serie');
+      }
     }
     const vacios = (p.ej.anotar || []).filter((c, a) => !valor(`${p.idEj}-a${a}`));
     vacios.forEach(c => que.push(c.etiqueta));
@@ -3932,6 +4430,11 @@ function mostrarCierre(indice) {
       ${sinAnotar.map(f => `<button class="item-ejercicio${f.urgente ? ' urgente' : ''}" onclick="${f.k === null ? `mostrarDia(${indice})` : `mostrarPaso(${indice}, ${f.k})`}"><span class="marca">${f.urgente ? '!' : '·'}</span><span><b>${f.nombre}</b><small>Falta: ${f.que.map(escapar).join(' · ')}</small></span></button>`).join('')}
     </div>`;
   }
+  // PREGUNTAS DEL DÍA (30/11): se contestan al final ("Molestia en la zona lumbar (0 a 10)"…).
+  // Se guardan como anotaciones con posición "cierre".
+  if (RUTINA.dias[indice].preguntas) {
+    html += `<div class="tarjeta">${camposAnotar(RUTINA.dias[indice].preguntas, `${base}-cierre`, 'Preguntas del día · si no tuviste molestia, poné 0')}</div>`;
+  }
   html += `
     <div class="tarjeta">
       <div class="registro-titulo">${RUTINA.dias[indice].preguntaCierre || '¿Cómo te sentiste? ¿Alguna molestia?'}</div>
@@ -3946,14 +4449,30 @@ function mostrarCierre(indice) {
   window.scrollTo(0, 0);
 }
 
-// Si no escribió nada en la nota, el primer toque avisa; el segundo termina igual.
+// Si no escribió nada en la nota o dejó una molestia sin contestar, el primer toque avisa;
+// el segundo termina igual (la app avisa, no obliga).
 function intentarTerminar(indice) {
   const boton = document.getElementById('boton-terminar');
-  if (valor(`${claveDia(indice)}-nota`) || boton.dataset.avisado) return terminarSesion(indice);
+  const base = claveDia(indice);
+  const molestias = (RUTINA.dias[indice].preguntas || [])
+    .map((c, k) => ({ c, id: `${base}-cierre-a${k}` }))
+    .filter(({ c, id }) => esMolestia(c) && !valor(id));
+  const sinNota = !valor(`${base}-nota`);
+  if ((!sinNota && !molestias.length) || boton.dataset.avisado) return terminarSesion(indice);
   boton.dataset.avisado = '1';
-  boton.textContent = 'Terminar sin escribir';
-  document.getElementById('aviso-nota').hidden = false;
-  document.querySelector(`[data-id="${claveDia(indice)}-nota"]`).focus();
+  boton.textContent = 'Terminar igual';
+  const aviso = document.getElementById('aviso-nota');
+  aviso.textContent = molestias.length
+    ? `Te faltó contestar: ${molestias.map(m => m.c.etiqueta).join(' · ')}. Si no tuviste, poné 0.${sinNota ? ' Y escribí aunque sea una línea de cómo te sentiste.' : ''}`
+    : 'Escribí aunque sea una línea: cómo te sentiste y si algo te molestó. Es lo que uso para armar la semana que viene.';
+  aviso.hidden = false;
+  document.querySelector(`[data-id="${molestias.length ? molestias[0].id : base + '-nota'}"]`).focus();
+}
+
+function encolarCierre(indice) {
+  const sesion = sesionDe(indice);
+  if (!sesion) return;
+  encolarAnotaciones(sesion, RUTINA.dias[indice].preguntas, `${claveDia(indice)}-cierre`, 'cierre', null);
 }
 
 function minutosDesde(iso) { return Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 60000)); }
@@ -3967,7 +4486,7 @@ function terminarSesion(indice) {
   const hechos = Object.keys(sesion.hechos).length;
   const minutos = minutosDesde(sesion.inicio);
   const series = pasos.filter(p => p.bloque.principal)
-    .reduce((n, p) => n + Array.from({ length: parseInt(p.ej.series) || 3 }, (_, s) => valor(`${p.idEj}-s${s + 1}-peso`) || valor(`${p.idEj}-s${s + 1}-reps`)).filter(Boolean).length, 0);
+    .reduce((n, p) => n + seriesDe(p.ej, p.idEj).hechas.length, 0);
 
   sesion.fin = new Date().toISOString();
   sesion.nota = valor(`${base}-nota`) || null;
@@ -4017,21 +4536,19 @@ function resumenVisual(indice) {
   pasosDelDia(indice).forEach(({ ej, bloque, idEj }) => {
     const anotados = (ej.anotar || []).map((c, k) => [c.etiqueta, valor(`${idEj}-a${k}`)]).filter(([, v]) => v);
     if (!bloque.principal && !anotados.length) return;
-    let series = [];
-    if (bloque.principal) {
-      for (let s = 1; s <= (parseInt(ej.series) || 3); s++) {
-        const kg = valor(`${idEj}-s${s}-peso`), reps = valor(`${idEj}-s${s}-reps`);
-        const rirS = ej.rirPorSerie ? valor(`${idEj}-s${s}-rir`) : '';
-        if (kg || reps) series.push(`${kg ? escapar(kg) + ' kg' : '—'} × ${reps ? escapar(reps) : '?'}${rirS ? ` · RIR ${escapar(rirS)}` : ''}`);
-      }
-    }
-    const rir = valor(`${idEj}-rir`);
+    // Solo las series hechas (con reps); el RIR va pegado a la serie que lo tiene
+    const series = bloque.principal ? seriesDe(ej, idEj).hechas.map(x =>
+      `<span class="pastilla">${x.kg ? escapar(x.kg) + ' kg' : '—'} × ${escapar(x.reps)}</span>${x.rir ? `<span class="pastilla rir">RIR ${escapar(x.rir)}</span>` : ''}`) : [];
     html += `
       <div class="res-ejercicio">
         <div class="res-nombre">${ej.grupo ? `<span class="res-grupo">${ej.grupo}</span>` : ''}${ej.nombre}</div>
-        ${bloque.principal ? `<div class="res-series">${series.length ? series.map(x => `<span class="pastilla">${x}</span>`).join('') : '<span class="res-vacio">Sin anotar</span>'}${rir ? `<span class="pastilla rir">RIR ${escapar(rir)}</span>` : ''}</div>` : ''}
+        ${bloque.principal ? `<div class="res-series">${series.length ? series.join('') : '<span class="res-vacio">Sin anotar</span>'}</div>` : ''}
         ${anotados.map(([e, v]) => `<div class="res-anotado">${e}: <b>${escapar(v)}</b></div>`).join('')}
       </div>`;
+  });
+  (RUTINA.dias[indice].preguntas || []).forEach((c, k) => {
+    const v = valor(`${base}-cierre-a${k}`);
+    if (v) html += `<div class="res-anotado">${c.etiqueta}: <b>${escapar(v)}</b></div>`;
   });
   const nota = valor(`${base}-nota`);
   if (nota) html += `<div class="res-nota">💬 ${escapar(nota)}</div>`;
@@ -4046,7 +4563,7 @@ function generarResumen(indice) {
   const base = claveDia(indice);
   const sesion = sesionDe(indice);
   const fecha = new Date().toLocaleDateString('es-ES');
-  let texto = `${CLIENTE} · ${RUTINA.etapa} · ${dia.nombre} · ${fecha}`;
+  let texto = `${CLIENTE} · ${nombreRutina(RUTINA)} · ${dia.nombre} · ${fecha}`;
   if (sesion) texto += `\n⏱ ${minutosDesde(sesion.inicio)} min · ✓ ${Object.keys(sesion.hechos).length} de ${pasosDelDia(indice).length} ejercicios`;
   texto += '\n';
 
@@ -4063,21 +4580,14 @@ function generarResumen(indice) {
       if (anotado) texto += `\n${ej.nombre}${anotado.replace(/\n• /g, '\n   – ')}`;
       return;
     }
-    const series = [];
-    for (let s = 1; s <= (parseInt(ej.series) || 3); s++) {
-      const peso = valor(`${idEj}-s${s}-peso`);
-      const reps = valor(`${idEj}-s${s}-reps`);
-      const rirSerie = ej.rirPorSerie ? valor(`${idEj}-s${s}-rir`) : '';
-      if (peso || reps) series.push(`${peso || '?'}×${reps || '?'}${rirSerie ? ` (RIR ${rirSerie})` : ''}`);
-    }
-    const rir = valor(`${idEj}-rir`);
+    const series = seriesDe(ej, idEj).hechas.map(x => `${x.kg || '?'}×${x.reps}${x.rir ? ` (RIR ${x.rir})` : ''}`);
     const prefijo = ej.grupo ? `${ej.grupo} ` : '';
     texto += `\n• ${prefijo}${ej.nombre}: ${series.length ? series.join(', ') : 'sin datos'}`;
-    if (rir) texto += ` · RIR ${rir}`;
     const anotado = lineasAnotadas(ej.anotar, idEj);
     if (anotado) texto += anotado.replace(/\n• /g, '\n   – ');
   });
 
+  texto += lineasAnotadas(dia.preguntas, `${base}-cierre`);
   const nota = valor(`${base}-nota`);
   if (nota) texto += `\n\nNotas: ${nota}`;
   return texto;
@@ -4106,7 +4616,7 @@ function encolar(clave, operacion) {
 function encolarSesion(s) {
   encolar(`sesion|${s.id}`, {
     tabla: 'sesiones', conflicto: 'id',
-    fila: { id: s.id, dia: s.dia, rutina_id: s.rutina_id, fecha: s.fecha, inicio: s.inicio, fin: s.fin || null, nota: s.nota || null }
+    fila: { id: s.id, dia: s.dia, rutina_id: s.rutina_id, semana: s.semana || null, fecha: s.fecha, inicio: s.inicio, fin: s.fin || null, nota: s.nota || null }
   });
 }
 
@@ -4127,22 +4637,20 @@ function encolarEjercicio(indice, p) {
   const { ej, idEj, posicion, bloque } = p;
 
   if (bloque.principal) {
-    const total = parseInt(ej.series) || 3;
-    for (let s = 1; s <= total; s++) {
-      const kg = numero(valor(`${idEj}-s${s}-peso`));
-      const reps = entero(valor(`${idEj}-s${s}-reps`));
-      // RIR: el de cada serie, o el "RIR de la última" va en la última serie
-      const rir = ej.rirPorSerie ? entero(valor(`${idEj}-s${s}-rir`)) : (s === total ? entero(valor(`${idEj}-rir`)) : null);
-      const clave = `serie|${sesion.id}|${posicion}|${s}`;
-      if (kg === null && reps === null && rir === null) {
-        encolar(clave, { tabla: 'series', borrar: { sesion_id: sesion.id, posicion, numero: s } });
+    // Solo viajan a la base las series HECHAS (con reps). Una serie con kg copiados y sin reps
+    // todavía no se hizo: si estaba guardada, se borra.
+    seriesDe(ej, idEj).lista.forEach(x => {
+      const clave = `serie|${sesion.id}|${posicion}|${x.numero}`;
+      const reps = entero(x.reps);
+      if (reps === null) {
+        encolar(clave, { tabla: 'series', borrar: { sesion_id: sesion.id, posicion, numero: x.numero } });
       } else {
         encolar(clave, {
           tabla: 'series', conflicto: 'sesion_id,posicion,numero',
-          fila: { sesion_id: sesion.id, posicion, ejercicio_id: ej.id, numero: s, kg, reps, rir, registrada_en: new Date().toISOString() }
+          fila: { sesion_id: sesion.id, posicion, ejercicio_id: ej.id, numero: x.numero, kg: numero(x.kg), reps, rir: entero(x.rir), registrada_en: new Date().toISOString() }
         });
       }
-    }
+    });
   }
   encolarAnotaciones(sesion, ej.anotar, idEj, posicion, ej.id);
 }
@@ -4260,7 +4768,7 @@ function entrar(user) {
   document.getElementById('tabs').hidden = false;
   document.getElementById('selector-etapa').hidden = false;
   document.getElementById('boton-salir').hidden = false;
-  elegirEtapa(RUTINAS[0].id);
+  elegirEtapa(rutinaQueToca());
   sincronizar();
 }
 
@@ -4279,7 +4787,7 @@ async function salir() {
 function usosDe(id) {
   const usos = [];
   RUTINAS.forEach(r => r.dias.forEach(d => d.bloques.forEach(b => b.ejercicios.forEach(p => {
-    if (p.id === id) usos.push(`${r.etapa.split(' · ')[0]} · ${d.nombre.split(' · ')[0]}`);
+    if (p.id === id) usos.push(`${r.etapa.split(" · ")[0]}${r.semana ? " s" + r.semana : ""} · ${d.nombre.split(' · ')[0]}`);
   }))));
   return [...new Set(usos)];
 }
@@ -4320,10 +4828,24 @@ function mostrarBiblioteca() {
 }
 
 // Cambiar de etapa: actualiza la cabecera y las pestañas y abre el día que toca
-function elegirEtapa(id) {
-  RUTINA = RUTINAS.find(r => r.id === id) || RUTINAS[0];
+// Con semanas (30/11) el selector elige etapa + semana: el valor es la clave de cada una.
+const claveRutina = r => r.clave || r.id;
+const nombreRutina = r => r.semana ? `${r.etapa} · Semana ${r.semana}` : r.etapa;
+
+// Qué abrir al entrar: la que tenga una sesión en curso; si no, la semana que va por fecha
+// (la última cuyo "desde" ya llegó); si no, la primera de la lista.
+function rutinaQueToca() {
+  const enCurso = RUTINAS.find(r => Object.keys(sesionesAbiertas).some(c => c.startsWith(claveRutina(r) + '-d')));
+  if (enCurso) return claveRutina(enCurso);
+  const hoy = fechaLocal();
+  const vigentes = RUTINAS.filter(r => r.desde && r.desde <= hoy).sort((a, b) => b.desde.localeCompare(a.desde));
+  return claveRutina(vigentes[0] || RUTINAS[0]);
+}
+
+function elegirEtapa(clave) {
+  RUTINA = RUTINAS.find(r => claveRutina(r) === clave) || RUTINAS[0];
   document.getElementById('etapa-subtitulo').textContent = RUTINA.fechas;
-  document.getElementById('selector-etapa').value = RUTINA.id;
+  document.getElementById('selector-etapa').value = claveRutina(RUTINA);
   document.getElementById('tabs').innerHTML = RUTINA.dias
     .map((d, i) => `<button class="tab" onclick="mostrarDia(${i})">${d.nombre.split(' · ')[0]}</button>`)
     .join('');
@@ -4343,7 +4865,7 @@ function diaQueToca() {
 (async function arrancar() {
   document.getElementById('cliente').textContent = CLIENTE;
   document.getElementById('selector-etapa').innerHTML = RUTINAS
-    .map(r => `<option value="${r.id}">${r.etapa}</option>`).join('');
+    .map(r => `<option value="${claveRutina(r)}">${nombreRutina(r)}</option>`).join('');
   limpiarSesionesViejas();
   // Una sola vez al pasar a esta versión: la página vieja nunca borraba lo anotado, así que
   // se descarta todo lo que no sea de una sesión en curso (lo de antes ya llegó por WhatsApp).
@@ -4362,7 +4884,7 @@ function diaQueToca() {
   }
   if (!db) {
     // Sin conexión con la base (ej.: no cargó la librería): la app funciona igual y queda el resumen por WhatsApp
-    elegirEtapa(RUTINAS[0].id);
+    elegirEtapa(rutinaQueToca());
     document.getElementById('estado-guardado').textContent = '⚠ Sin conexión con la base: usá el resumen por WhatsApp';
     return;
   }
