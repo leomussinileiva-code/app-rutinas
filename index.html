@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PRUEBA · Rutina · Rodrigo</title>
+<title>Rutina · Rodrigo</title>
 <!-- Librería oficial de Supabase (para iniciar sesión y guardar los registros) -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 
@@ -148,6 +148,11 @@
   .alerta { background: #fdeeec; border-color: #f2cbc5; font-size: 14px; }
   .alerta b { display: block; color: #9b2c1f; margin-bottom: 4px; }
   .alerta p { margin: 6px 0 0; color: var(--suave); }
+  /* Cierre (29/11): lo que quedó sin anotar. Las molestias en rojo. */
+  .item-ejercicio.urgente .marca { background: #fdeeec; color: #9b2c1f; }
+  .item-ejercicio.urgente small { color: #9b2c1f; }
+  .aviso-nota { font-size: 14px; color: #9b2c1f; margin: 6px 0 0; }
+  .nota-juntos { font-size: 14px; color: var(--grupo); margin: 0 0 8px; }
   .info b { display: block; margin-bottom: 4px; }
   .info ul { margin: 0; padding-left: 18px; font-size: 14px; }
   .fila-anotar.con-opciones { grid-template-columns: 1fr; }
@@ -173,7 +178,7 @@
 <nav class="tabs" id="tabs"></nav>
 <main id="contenido"></main>
 <!-- Número de versión: cambia en cada subida. Sirve para saber si el navegador muestra la última (caché). -->
-<footer class="version">v. 29/11 · 12:00</footer>
+<footer class="version">v. 29/11 · 12:30</footer>
 
 <script>
 /* =========================================================
@@ -2717,7 +2722,8 @@ const ETAPA6 = {
         },
         {
           nombre: "4 · WOD · 40 s / 20 s · 15 min",
-          nota: "Cada minuto cambiás de estación: 40 s de trabajo y 20 s para descansar y pasar a la siguiente. Las 3 estaciones son una vuelta; hacés <b>5 vueltas</b>. Antes de empezar, dejá las pesas y el cajón al lado de la bici: los 20 s incluyen el cambio.",
+          juntos: true,   // las 3 estaciones en una pantalla: se anota al terminar
+          nota: "Cada minuto cambiás de estación: 40 s de trabajo y 20 s para descansar y pasar a la siguiente. Las 3 estaciones son una vuelta; hacés <b>5 vueltas</b>. Antes de empezar, dejá las pesas y el cajón al lado de la bici: los 20 s incluyen el cambio. <b>Hacé el WOD sin tocar el celular: las calorías y los kg los anotás al terminar las 5 vueltas.</b>",
           reglas: [
             "<b>Pasada previa:</b> hacé una vuelta completa a ritmo moderado para agarrar ritmo (bici cómoda, el mismo peso en el paseo y 4 subidas). Descansá 1-2 min y arrancá el WOD."
           ],
@@ -3622,8 +3628,9 @@ function copiarALasSiguientes(id, texto) {
   const m = id.match(/^(.*)-s(\d+)-(peso|reps)$/);
   if (!m || pantalla.tipo !== 'paso') return;
   const [, idEj, n, campo] = m;
-  const { ej } = pasosDelDia(pantalla.indice)[pantalla.paso];
-  const total = parseInt(ej.series) || 3;
+  const paso = pasosDelDia(pantalla.indice).find(q => q.idEj === idEj);
+  if (!paso) return;
+  const total = parseInt(paso.ej.series) || 3;
   for (let s = parseInt(n) + 1; s <= total; s++) {
     const otro = `${idEj}-s${s}-${campo}`;
     if (valor(otro) && !copiados[otro]) break;   // escrito a mano: de acá en adelante no se toca
@@ -3645,6 +3652,19 @@ function restaurarBorrador() {
 // ---------- Pasos del día: todos los ejercicios en fila ----------
 // Cada paso sabe en qué bloque está (b), qué número de ejercicio es (e) y su "posicion" ("b1-e0"),
 // que es lo que se guarda en la base para saber de qué ejercicio del día se trata.
+// PANTALLA COMPARTIDA (29/11): los ejercicios de una superserie (A1, A2…) o de un bloque
+// con `juntos: true` (el WOD) se ven en UNA sola pantalla, porque se hacen alternados.
+// Devuelve los números de paso que van en la misma pantalla que el paso k.
+function grupoDePantalla(pasos, k) {
+  const p = pasos[k];
+  if (!p.bloque.juntos && !p.ej.grupo) return [k];
+  const vaJunto = q => q.b === p.b && (p.bloque.juntos || (!!q.ej.grupo && q.ej.grupo[0] === p.ej.grupo[0]));
+  let desde = k, hasta = k;
+  while (desde > 0 && vaJunto(pasos[desde - 1])) desde--;
+  while (hasta < pasos.length - 1 && vaJunto(pasos[hasta + 1])) hasta++;
+  return Array.from({ length: hasta - desde + 1 }, (_, i) => desde + i);
+}
+
 function pasosDelDia(indice) {
   const dia = RUTINA.dias[indice];
   const base = `${RUTINA.id}-d${indice}`;
@@ -3782,32 +3802,42 @@ function mostrarPaso(indice, k) {
   const pasos = pasosDelDia(indice);
   if (k >= pasos.length) return mostrarCierre(indice);
   k = Math.max(0, k);
-  pantalla = { tipo: 'paso', indice, paso: k };
+  const juntos = grupoDePantalla(pasos, k);   // [k] o, en una superserie, [k, k+1…]
+  k = juntos[0];
+  const ultimo = juntos[juntos.length - 1];
+  pantalla = { tipo: 'paso', indice, paso: k, pasos: juntos };
   sesion.paso = k;
   guardarLocal('sesiones-abiertas', sesionesAbiertas);
 
   const p = pasos[k];
   const hechos = Object.keys(sesion.hechos).length;
-  const hecho = !!sesion.hechos[p.posicion];
+  const hecho = juntos.every(j => sesion.hechos[pasos[j].posicion]);
   const porcentaje = Math.round(hechos / pasos.length * 100);
+  const numeros = juntos.length > 1 ? `${k + 1}-${ultimo + 1}` : `${k + 1}`;
 
   let html = `
     <div class="progreso">
-      <div class="progreso-texto"><span>${p.bloque.nombre}</span><span>${k + 1} de ${pasos.length}</span></div>
+      <div class="progreso-texto"><span>${p.bloque.nombre}</span><span>${numeros} de ${pasos.length}</span></div>
       <div class="barra"><div style="width:${porcentaje}%"></div></div>
       <div class="progreso-texto"><small>✓ ${hechos} hechos</small><button class="link" onclick="mostrarDia(${indice})">☰ Ver todos</button></div>
     </div>`;
   if (p.primeroDelBloque && p.bloque.nota) html += `<p class="nota-bloque">${p.bloque.nota}</p>`;
   if (p.primeroDelBloque && p.bloque.reglas) html += `<div class="tarjeta reglas"><ul>${p.bloque.reglas.map(r => `<li>${r}</li>`).join('')}</ul></div>`;
-  html += p.bloque.principal ? tarjetaPrincipal(p.ej, p.idEj) : tarjetaSimple(p.ej, p.idEj);
-  if (p.ultimoDelBloque && p.bloque.cierre) html += `<div class="tarjeta cierre"><b>${p.bloque.cierre.titulo}</b>${p.bloque.cierre.texto}</div>`;
+  if (juntos.length > 1 && !p.bloque.juntos) {
+    html += `<p class="nota-juntos">Superserie: ${juntos.map(j => pasos[j].ej.grupo).join(' + ')} seguidos. Anotá cada vuelta en su ejercicio.</p>`;
+  }
+  juntos.forEach(j => {
+    const q = pasos[j];
+    html += q.bloque.principal ? tarjetaPrincipal(q.ej, q.idEj) : tarjetaSimple(q.ej, q.idEj);
+  });
+  if (pasos[ultimo].ultimoDelBloque && p.bloque.cierre) html += `<div class="tarjeta cierre"><b>${p.bloque.cierre.titulo}</b>${p.bloque.cierre.texto}</div>`;
 
   html += `
     <div class="botonera">
       <button class="boton secundario" onclick="mostrarPaso(${indice}, ${k - 1})" ${k === 0 ? 'disabled' : ''}>←</button>
       <button class="boton${hecho ? ' ya-hecho' : ''}" onclick="marcarHecho(${indice}, ${k})">${hecho ? '✓ Hecho · siguiente' : '✓ Hecho'}</button>
     </div>
-    <button class="link centrado" onclick="mostrarPaso(${indice}, ${k + 1})">${k === pasos.length - 1 ? 'Ir al cierre →' : 'Saltear por ahora →'}</button>
+    <button class="link centrado" onclick="mostrarPaso(${indice}, ${ultimo + 1})">${ultimo === pasos.length - 1 ? 'Ir al cierre →' : 'Saltear por ahora →'}</button>
     ${hecho ? `<button class="link centrado" onclick="desmarcarHecho(${indice}, ${k})">Desmarcar</button>` : ''}`;
 
   document.getElementById('contenido').innerHTML = html;
@@ -3817,29 +3847,63 @@ function mostrarPaso(indice, k) {
   window.scrollTo(0, 0);
 }
 
+// En una pantalla compartida, "✓ Hecho" marca todos sus ejercicios.
 function marcarHecho(indice, k) {
   const sesion = sesionDe(indice);
-  const p = pasosDelDia(indice)[k];
-  if (!sesion.hechos[p.posicion]) {
+  const pasos = pasosDelDia(indice);
+  const juntos = grupoDePantalla(pasos, k);
+  juntos.forEach(j => {
+    const p = pasos[j];
+    if (sesion.hechos[p.posicion]) return;
     sesion.hechos[p.posicion] = new Date().toISOString();
-    guardarLocal('sesiones-abiertas', sesionesAbiertas);
     encolar(`hecho|${sesion.id}|${p.posicion}`, {
       tabla: 'ejercicios_hechos', conflicto: 'sesion_id,posicion',
       fila: { sesion_id: sesion.id, posicion: p.posicion, ejercicio_id: p.ej.id, hecho_en: sesion.hechos[p.posicion] }
     });
-  }
-  mostrarPaso(indice, k + 1);
+  });
+  guardarLocal('sesiones-abiertas', sesionesAbiertas);
+  mostrarPaso(indice, juntos[juntos.length - 1] + 1);
 }
 
 function desmarcarHecho(indice, k) {
   const sesion = sesionDe(indice);
-  const p = pasosDelDia(indice)[k];
-  delete sesion.hechos[p.posicion];
-  guardarLocal('sesiones-abiertas', sesionesAbiertas);
-  encolar(`hecho|${sesion.id}|${p.posicion}`, {
-    tabla: 'ejercicios_hechos', borrar: { sesion_id: sesion.id, posicion: p.posicion }
+  const pasos = pasosDelDia(indice);
+  grupoDePantalla(pasos, k).forEach(j => {
+    const p = pasos[j];
+    delete sesion.hechos[p.posicion];
+    encolar(`hecho|${sesion.id}|${p.posicion}`, {
+      tabla: 'ejercicios_hechos', borrar: { sesion_id: sesion.id, posicion: p.posicion }
+    });
   });
+  guardarLocal('sesiones-abiertas', sesionesAbiertas);
   mostrarPaso(indice, k);
+}
+
+// QUÉ FALTA ANOTAR (29/11): antes de terminar, la app repasa lo marcado como hecho y
+// muestra lo que quedó vacío (kg y reps, RIR, campos para anotar). No obliga: avisa.
+// Las molestias van primero y en rojo, porque son lo que más importa para el entrenador.
+const esMolestia = c => c.importante || /molestia|dolor/i.test(c.etiqueta);
+function faltantes(indice) {
+  const sesion = sesionDe(indice);
+  const base = claveDia(indice);
+  const lista = [];
+  const antes = (RUTINA.dias[indice].antes || []).filter((c, a) => !valor(`${base}-antes-a${a}`));
+  if (antes.length) lista.push({ k: null, nombre: 'Antes de empezar', que: antes.map(c => c.etiqueta), urgente: antes.some(esMolestia) });
+  pasosDelDia(indice).forEach((p, k) => {
+    if (!sesion.hechos[p.posicion]) return;   // lo no marcado ya sale en "Quedaron sin marcar"
+    const que = [];
+    if (p.bloque.principal) {
+      const total = parseInt(p.ej.series) || 3;
+      const conDatos = [];
+      for (let s = 1; s <= total; s++) if (valor(`${p.idEj}-s${s}-peso`) || valor(`${p.idEj}-s${s}-reps`)) conDatos.push(s);
+      if (!conDatos.length) que.push('kg y reps');
+      else if (p.ej.rirPorSerie ? conDatos.some(s => !valor(`${p.idEj}-s${s}-rir`)) : !valor(`${p.idEj}-rir`)) que.push('RIR');
+    }
+    const vacios = (p.ej.anotar || []).filter((c, a) => !valor(`${p.idEj}-a${a}`));
+    vacios.forEach(c => que.push(c.etiqueta));
+    if (que.length) lista.push({ k, nombre: p.ej.nombre, que, urgente: vacios.some(esMolestia) });
+  });
+  return lista.sort((x, y) => y.urgente - x.urgente);
 }
 
 // CIERRE: cómo se sintió, resumen y "Terminar sesión"
@@ -3862,17 +3926,34 @@ function mostrarCierre(indice) {
       ${faltan.map(({ p, k }) => `<button class="item-ejercicio" onclick="mostrarPaso(${indice}, ${k})"><span class="marca">${k + 1}</span><span><b>${p.ej.nombre}</b><small>${p.bloque.nombre}</small></span></button>`).join('')}
     </div>`;
   }
+  const sinAnotar = faltantes(indice);
+  if (sinAnotar.length) {
+    html += `<div class="tarjeta"><div class="registro-titulo">Te quedó sin anotar</div>
+      ${sinAnotar.map(f => `<button class="item-ejercicio${f.urgente ? ' urgente' : ''}" onclick="${f.k === null ? `mostrarDia(${indice})` : `mostrarPaso(${indice}, ${f.k})`}"><span class="marca">${f.urgente ? '!' : '·'}</span><span><b>${f.nombre}</b><small>Falta: ${f.que.map(escapar).join(' · ')}</small></span></button>`).join('')}
+    </div>`;
+  }
   html += `
     <div class="tarjeta">
       <div class="registro-titulo">${RUTINA.dias[indice].preguntaCierre || '¿Cómo te sentiste? ¿Alguna molestia?'}</div>
       ${RUTINA.dias[indice].alerta ? `<p class="detalle">⚠ ${RUTINA.dias[indice].alerta.texto}</p>` : ''}
       <textarea placeholder="Ej: buena sesión, banca cómoda, algo de carga en el hombro izquierdo…" data-id="${base}-nota"></textarea>
-      <button class="boton" onclick="terminarSesion(${indice})">Terminar sesión</button>
+      <p class="aviso-nota" id="aviso-nota" hidden>Escribí aunque sea una línea: cómo te sentiste y si algo te molestó. Es lo que uso para armar la semana que viene.</p>
+      <button class="boton" id="boton-terminar" onclick="intentarTerminar(${indice})">Terminar sesión</button>
       <button class="boton secundario" onclick="mostrarPaso(${indice}, ${pasos.length - 1})">← Volver al último ejercicio</button>
     </div>`;
   document.getElementById('contenido').innerHTML = html;
   restaurarBorrador();
   window.scrollTo(0, 0);
+}
+
+// Si no escribió nada en la nota, el primer toque avisa; el segundo termina igual.
+function intentarTerminar(indice) {
+  const boton = document.getElementById('boton-terminar');
+  if (valor(`${claveDia(indice)}-nota`) || boton.dataset.avisado) return terminarSesion(indice);
+  boton.dataset.avisado = '1';
+  boton.textContent = 'Terminar sin escribir';
+  document.getElementById('aviso-nota').hidden = false;
+  document.querySelector(`[data-id="${claveDia(indice)}-nota"]`).focus();
 }
 
 function minutosDesde(iso) { return Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 60000)); }
@@ -4033,11 +4114,16 @@ const numero = t => { const n = parseFloat((t || '').replace(',', '.')); return 
 const entero = t => { const n = parseInt(t || '', 10); return isNaN(n) || n < 0 || n > 999 ? null : n; };
 
 // Series y campos anotados del ejercicio que está en pantalla
+// Guarda todos los ejercicios de la pantalla (uno, o los de una superserie).
 function encolarEjercicioActual() {
-  const { indice, paso } = pantalla;
+  const { indice } = pantalla;
+  const pasos = pasosDelDia(indice);
+  (pantalla.pasos || [pantalla.paso]).forEach(j => encolarEjercicio(indice, pasos[j]));
+}
+
+function encolarEjercicio(indice, p) {
   const sesion = sesionDe(indice);
   if (!sesion) return;
-  const p = pasosDelDia(indice)[paso];
   const { ej, idEj, posicion, bloque } = p;
 
   if (bloque.principal) {
