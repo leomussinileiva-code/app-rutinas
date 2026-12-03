@@ -181,7 +181,7 @@
 <nav class="tabs" id="tabs"></nav>
 <main id="contenido"></main>
 <!-- Número de versión: cambia en cada subida. Sirve para saber si el navegador muestra la última (caché). -->
-<footer class="version">v. 29/11 · 23:00</footer>
+<footer class="version">v. 03/12 · 18:30</footer>
 
 <script>
 /* =========================================================
@@ -3190,11 +3190,12 @@ const ETAPA6_S2 = {
       preguntaCierre: "¿Qué te costó más? ¿Cómo te sentiste en general? ¿Alguna molestia?",
       duracion: "~75 min",
       info: [
-        { titulo: "🏋️ WOD de la semana 2", items: ["Te lo paso el jueves 3/12, según cómo venga la semana. Hasta entonces el día no lo tiene."] },
-        siVasJusto([
-          "Primero: Abdominales: 2 rondas en lugar de 3.",
-          "Después: WOD: 12 min en lugar de 15."
-        ])
+        // 03/12 (decisión del entrenador): el miércoles 2/12 no hubo carrera; el viernes 4/12 se hace esa sesión.
+        { titulo: "🏃 Hoy hacés la sesión del miércoles", items: [
+          "Esta semana el viernes cambia: hacés la sesión de <strong>carrera + pliometría</strong> del miércoles, que quedó pendiente.",
+          "La sentadilla frontal y el press militar de abajo <strong>no se hacen hoy</strong>.",
+          '<button class="boton" onclick="mostrarDia(2)">▶ Ir a la sesión del miércoles</button>'
+        ] }
       ],
       preguntas: [MOLESTIA_LUMBAR],
       bloques: [
