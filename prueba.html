@@ -181,7 +181,7 @@
 <nav class="tabs" id="tabs"></nav>
 <main id="contenido"></main>
 <!-- Número de versión: cambia en cada subida. Sirve para saber si el navegador muestra la última (caché). -->
-<footer class="version">v. 03/12 · 18:30 · prueba</footer>
+<footer class="version">v. 04/12 · 10:00 · prueba</footer>
 
 <script>
 /* =========================================================
@@ -2092,6 +2092,83 @@ const BIBLIOTECA = {
       ]
     },
     revisar: true
+  },
+  "spider-crawl-pared-banda": {
+    nombre: "Spider crawl en pared con banda",
+    categoria: "movilidad",
+    patron: [],
+    musculos: "Serrato anterior, manguito rotador y trapecio inferior; zona media que evita arquear la espalda",
+    material: ["banda", "pared"],
+    precauciones: { etiquetas: ["hombro", "lumbar"], nota: "Si para llegar más arriba arqueás la espalda baja, subí menos. Si se doblan los codos o se juntan los brazos, la banda es demasiado fuerte." },
+    videos: [],
+    descripcion: {
+      musculos: "Preparar los hombros para empujar por encima de la cabeza: escápulas que se mueven bien con el tronco quieto.",
+      pasos: [
+        "Banda alrededor de las muñecas, con tensión suficiente para tener que separar los brazos al ancho de la cadera.",
+        "De frente a la pared, codos estirados y manos apoyadas a la altura de las clavículas.",
+        "Subí \"caminando\" con las manos por la pared, alternando, 2 pasos con cada brazo, y bajá igual.",
+        "Estrella: un brazo queda fijo y el otro va, volviendo siempre al centro, arriba → diagonal arriba hacia afuera → costado → diagonal abajo hacia afuera → abajo. Después, el otro brazo.",
+        "Todo de corrido, con la banda siempre tensa, costillas abajo y abdomen apretado."
+      ]
+    },
+    revisar: true
+  },
+  "paseo-maleta": {
+    nombre: "Paseo de la maleta",
+    categoria: "fuerza",
+    patron: ["acarreo", "core antiflexión lateral"],
+    musculos: "Zona media (oblicuos y cuadrado lumbar del lado contrario a la pesa), agarre",
+    material: ["pesa rusa"],
+    precauciones: { etiquetas: ["lumbar"], nota: "Si el tronco se empieza a inclinar hacia el lado de la pesa, cambiá de mano ahí." },
+    videos: [],
+    descripcion: {
+      musculos: "Una sola carga, de un lado: la zona media trabaja para que el tronco no se incline. Distinto del paseo del granjero (una carga en cada mano).",
+      pasos: [
+        "Una pesa rusa pesada en una mano, al costado del cuerpo.",
+        "Hombros a la misma altura y tronco derecho: \"que no se note de qué lado llevás la pesa\".",
+        "Caminá con pasos cortos y después cambiá de mano.",
+        "Si te empezás a inclinar hacia el lado de la pesa, cambiá de mano en ese momento."
+      ]
+    },
+    revisar: true
+  },
+  "estocadas-caminando": {
+    nombre: "Estocadas caminando",
+    categoria: "fuerza",
+    patron: ["zancada"],
+    musculos: "Cuádriceps y glúteos; equilibrio",
+    material: ["mancuernas"],
+    precauciones: { etiquetas: ["rodilla"], nota: "La rodilla de adelante apunta a la punta del pie, sin irse hacia adentro." },
+    videos: [],
+    descripcion: {
+      musculos: "Piernas y glúteos, una pierna por vez, avanzando.",
+      pasos: [
+        "Una mancuerna en cada mano, a los costados.",
+        "Paso largo hacia adelante y bajá hasta que la rodilla de atrás casi toque el piso.",
+        "Tronco erguido. Empujá con el pie de adelante y avanzá con la otra pierna.",
+        "Si se te escapan las mancuernas antes de que se cansen las piernas, bajá la carga."
+      ]
+    },
+    revisar: true
+  },
+  "burpee-salto": {
+    nombre: "Burpee con salto",
+    categoria: "cardio",
+    patron: ["salto", "aterrizaje"],
+    musculos: "Todo el cuerpo: piernas, pecho, hombros y zona media",
+    material: ["peso corporal"],
+    precauciones: { etiquetas: ["rodilla", "lumbar"], nota: "Si el aterrizaje hace ruido o las rodillas se van hacia adentro, seguí sin salto." },
+    videos: [],
+    descripcion: {
+      musculos: "Ejercicio de todo el cuerpo para subir pulsaciones.",
+      pasos: [
+        "Bajá flexionando rodillas y cadera (no doblando la espalda) y apoyá las manos en el piso.",
+        "Llevá los pies atrás a la plancha: glúteos y abdomen apretados.",
+        "Volvé con los pies cerca de las manos, parate y saltá.",
+        "Aterrizá suave, sin ruido, con las rodillas apuntando a la punta de los pies."
+      ]
+    },
+    revisar: true
   }
 };
 
@@ -3185,21 +3262,54 @@ const ETAPA6_S2 = {
       ]
     },
     // ---------------- VIERNES ----------------
+    // 03/12: el miércoles 2/12 no hubo carrera → si no llueve, el viernes 4/12 se hace esa sesión (plan A).
+    // 04/12: si llueve o no puede salir a correr, hace el plan B de abajo (lo armó el entrenador).
     {
       nombre: "Viernes · Sentadilla frontal, press militar y WOD",
       preguntaCierre: "¿Qué te costó más? ¿Cómo te sentiste en general? ¿Alguna molestia?",
       duracion: "~75 min",
       info: [
-        // 03/12 (decisión del entrenador): el miércoles 2/12 no hubo carrera; el viernes 4/12 se hace esa sesión.
-        { titulo: "🏃 Hoy hacés la sesión del miércoles", items: [
-          "Esta semana el viernes cambia: hacés la sesión de <strong>carrera + pliometría</strong> del miércoles, que quedó pendiente.",
-          "La sentadilla frontal y el press militar de abajo <strong>no se hacen hoy</strong>.",
-          '<button class="boton" onclick="mostrarDia(2)">▶ Ir a la sesión del miércoles</button>'
-        ] }
+        { titulo: "🌦 Hoy depende del tiempo", items: [
+          "<strong>Si no llueve:</strong> hacés la sesión de <strong>carrera + pliometría</strong> del miércoles, que quedó pendiente. Lo de abajo no se hace.",
+          '<button class="boton" onclick="mostrarDia(2)">▶ Ir a la sesión del miércoles</button>',
+          "<strong>Si llueve o no podés salir a correr:</strong> hacés la sesión de abajo (plan B)."
+        ] },
+        siVasJusto([
+          "Primero: abdominales, 2 rondas en lugar de 3.",
+          "Después: WOD, 3 rondas (12 min) en lugar de 4."
+        ])
       ],
       preguntas: [MOLESTIA_LUMBAR],
       bloques: [
-        comoSemana1(4, 0, { bloque: { cierre: undefined } }),
+        {
+          nombre: "1 · Entrada en calor",
+          ejercicios: [
+            { id: "bici", dosis: "5 min progresivos", nota: "Arrancá suave y subí el ritmo de a poco." },
+            { id: "rodilla-pecho-caminando", dosis: "10 pasos (5 por pierna)", nota: "1 s arriba. Tronco erguido: no redondees la espalda para llegar más arriba." },
+            ETAPA6.dias[4].bloques[0].ejercicios.find(e => e.id === "caminata-elefante"),
+            {
+              id: "spider-crawl-pared-banda",
+              nuevo: true,
+              dosis: "2 series",
+              nota: "Cada serie es <b>todo el recorrido de corrido</b>, sin pausas y con la banda <b>siempre tensa</b>, desde que apoyás las manos hasta que terminás la estrella con el segundo brazo.",
+              indicaciones: [
+                "Banda elástica alrededor de las muñecas, con tensión suficiente para tener que separar los brazos al ancho de la cadera.",
+                "De frente a la pared, brazos estirados (codos extendidos), manos apoyadas a la altura de las clavículas.",
+                "Subida: \"caminá\" con las manos hacia arriba por la pared, alternando, 2 pasos con cada brazo. Bajá de la misma forma hasta la altura de las clavículas.",
+                "Estrella: un brazo queda fijo en la pared y el otro hace, volviendo siempre al centro: arriba → diagonal arriba hacia afuera → costado → diagonal abajo hacia afuera → abajo. Después, la estrella con el otro brazo.",
+                "Recién ahí termina la serie. Hacé 2.",
+                "Costillas abajo y abdomen apretado: cuando las manos suben, la espalda baja no se arquea. Si para llegar más arriba arqueás, subí menos.",
+                "Si se te doblan los codos o se te juntan los brazos, la banda es demasiado fuerte: usá una más suave."
+              ]
+            },
+            {
+              id: "sentadilla-profunda-disco",
+              nombre: "Sentadilla profunda con disco, balanceos y press",
+              dosis: "8 balanceos + 5 press arriba en la posición de abajo",
+              nota: "<b>Disco de 10 kg.</b> El disco tiene que quedar arriba de tu cabeza, no adelante. Si para subirlo inclinás el tronco o se te redondea la espalda baja, subilo solo hasta la frente."
+            }
+          ]
+        },
         {
           nombre: "2 · Sentadilla frontal",
           principal: true,
@@ -3210,10 +3320,11 @@ const ETAPA6_S2 = {
               destacado: true,
               series: "3",
               reps: "8",
-              carga: "60 kg",
+              carga: "60 kg en la 1.ª serie · tope 70 kg",
               rir: "3",
+              rirPorSerie: true,   // la regla se aplica después de CADA serie: hace falta el RIR de las tres
               descanso: "2-3 min",
-              previo: "Aproximaciones (no se anotan): barra sola × 8 · 40 kg × 5 · 50 kg × 3. <br><b>En esta no se sube:</b> si después de una serie te sobraban 2 o menos, bajá 5 kg.",
+              previo: "Aproximaciones (no se anotan): barra sola × 8 · 40 kg × 5 · 50 kg × 3. <br><b>Después de cada serie</b> (¿cuántas te sobraban?): 5 o más → +5 kg · 4 → +2,5 kg · 3 → mantené · 2 o menos → −5 kg. <br><b>Nunca más de 70 kg.</b> Para subir, la técnica tiene que ser la de siempre: codos altos y tronco vertical. Si los codos caen o el tronco se va adelante, no subas aunque te sobren reps. <br>Anotá el RIR de <b>cada</b> serie.",
               indicaciones: ETAPA6.dias[4].bloques[1].ejercicios[0].indicaciones,
               anotar: [{ etiqueta: "¿Qué agarre usaste?", opciones: ["A · dedos debajo", "B · brazos cruzados"] }]
             }
@@ -3231,12 +3342,71 @@ const ETAPA6_S2 = {
               carga: "40 kg en la 1.ª serie",
               rir: "2-3",
               descanso: "2-3 min",
-              previo: "Aproximaciones (no se anotan): 20 kg × 8 · 30 kg × 4 · 35 kg × 2. <br><b>Después de la 1.ª serie</b> (¿cuántas te sobraban?): 4 o más → 42,5 kg · 3 → 40 kg · 2 o menos → 37,5 kg. <br>Para subir: sin molestia lumbar y con la técnica de siempre. Si con 42,5 la 2.ª serie te sale con RIR 1 o menos, volvé a 40. <br>Si en el gimnasio no hay discos de 1,25, con 4 o más te quedás en 40.",
+              previo: "Aproximaciones (no se anotan): 20 kg × 8 · 30 kg × 4 · 35 kg × 2. <br><b>Después de la 1.ª serie</b> (¿cuántas te sobraban?): 4 o más → 42,5 kg · 3 → 40 kg · 2 o menos → 37,5 kg. <br>Si con 42,5 la 2.ª serie te sale con RIR 1 o menos, volvé a 40. <br>Si en el gimnasio no hay discos de 1,25, con 4 o más te quedás en 40.",
               indicaciones: ETAPA6.dias[4].bloques[2].ejercicios[0].indicaciones
             }
           ]
         },
-        // 4 · WOD: pendiente (lo pasa el entrenador el jueves 3/12)
+        {
+          nombre: "4 · WOD · 4 rondas de 4 min · 16 min",
+          juntos: true,   // las 4 estaciones en una pantalla
+          nota: "Cada minuto cambiás de estación; las 4 estaciones son una ronda y hacés <b>4 rondas sin pausa</b> entre ellas. Antes de empezar, dejá la pesa rusa y las mancuernas al lado de la bici. <b>Hacé el WOD sin tocar el celular: lo anotás al terminar las 4 rondas.</b>",
+          reglas: [
+            "<b>Antes:</b> una pasada suave por las 4 estaciones para agarrar ritmo y dejar todo armado. 1-2 min de pausa y arrancás."
+          ],
+          ejercicios: [
+            {
+              id: "bici",
+              nombre: "Minuto 1 · Bici",
+              dosis: "20 s a fondo + 40 s suave",
+              nota: "Las calorías de cada minuto tienen que salir parecidas: si arrancás a tope y después caés, no dosificaste.",
+              anotar: [
+                { etiqueta: "Calorías · ronda 1", placeholder: "cal" },
+                { etiqueta: "Calorías · ronda 2", placeholder: "cal" },
+                { etiqueta: "Calorías · ronda 3", placeholder: "cal" },
+                { etiqueta: "Calorías · ronda 4", placeholder: "cal" }
+              ]
+            },
+            {
+              id: "paseo-maleta",
+              nuevo: true,
+              nombre: "Minuto 2 · Paseo de la maleta",
+              dosis: "Hasta 10 m con la mano derecha + hasta 10 m con la izquierda · el resto del minuto descansás",
+              nota: "Una pesa rusa pesada: arrancá con <b>20 kg</b>. Tronco recto: \"que no se note de qué lado llevás la pesa\". <b>Los 10 m son orientativos: hacé lo que te dé con el tronco recto.</b> Si te empezás a inclinar hacia el lado de la pesa, cambiá de mano ahí. <br><b>Después de la 1.ª ronda:</b> si llegaste a los 10 m con el tronco recto y te sobraba → 24 kg · si no llegaste ni a la mitad → 16 kg.",
+              anotar: [
+                { etiqueta: "Kg de la pesa (si cambiaste: 20 → 24)", placeholder: "20" },
+                { etiqueta: "Metros · ronda 1 (derecha / izquierda)", placeholder: "10 / 10" },
+                { etiqueta: "Metros · ronda 2 (derecha / izquierda)", placeholder: "10 / 10" },
+                { etiqueta: "Metros · ronda 3 (derecha / izquierda)", placeholder: "10 / 10" },
+                { etiqueta: "Metros · ronda 4 (derecha / izquierda)", placeholder: "10 / 10" }
+              ]
+            },
+            {
+              id: "estocadas-caminando",
+              nuevo: true,
+              nombre: "Minuto 3 · Estocadas caminando",
+              dosis: "10 pasos (5 por pierna) · el resto del minuto descansás",
+              nota: "Mancuernas de <b>16 kg</b> c/u. Tronco erguido, la rodilla de atrás baja hasta casi tocar el piso. \"Los últimos 2 pasos de cada pierna tienen que costarte de verdad.\" Si se te escapan las mancuernas antes de que se cansen las piernas, bajá la carga. <br><b>Después de la 1.ª ronda:</b> te sobraban 5 pasos o más → 20 kg · entre 2 y 4 → 16 kg · no llegaste a 10 o perdiste la técnica → 12 kg.",
+              anotar: [
+                { etiqueta: "Kg de cada mancuerna (si cambiaste: 16 → 20)", placeholder: "16" }
+              ]
+            },
+            {
+              id: "burpee-salto",
+              nuevo: true,
+              nombre: "Minuto 4 · Burpee con salto",
+              dosis: "10 · el resto del minuto descansás",
+              nota: "Bajá flexionando rodillas y cadera, no doblando la espalda. En la plancha, glúteos y abdomen apretados. <b>Si el aterrizaje hace ruido o caés con las rodillas hacia adentro, seguí sin salto.</b> Si no llegás a 10 en el minuto, anotá cuántos hiciste y pasá a la bici.",
+              anotar: [
+                { etiqueta: "Burpees · ronda 1", placeholder: "10" },
+                { etiqueta: "Burpees · ronda 2", placeholder: "10" },
+                { etiqueta: "Burpees · ronda 3", placeholder: "10" },
+                { etiqueta: "Burpees · ronda 4", placeholder: "10" },
+                { etiqueta: "¿Seguiste sin salto en alguna ronda? ¿Desde cuál?", placeholder: "No · desde la 3" }
+              ]
+            }
+          ]
+        },
         comoSemana1(4, 4),
         comoSemana1(4, 5)
       ]
