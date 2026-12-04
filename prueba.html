@@ -53,6 +53,7 @@
 
   h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); margin: 24px 0 8px; }
   .nota-bloque { font-size: 14px; color: var(--suave); margin: -4px 0 8px; }
+  .fase { margin: 28px 0 -14px; padding-top: 10px; border-top: 1px solid var(--borde); font-size: 12px; font-weight: 700; color: var(--acento); text-transform: uppercase; letter-spacing: .06em; }
 
   .tarjeta {
     background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 14px;
@@ -181,7 +182,7 @@
 <nav class="tabs" id="tabs"></nav>
 <main id="contenido"></main>
 <!-- Número de versión: cambia en cada subida. Sirve para saber si el navegador muestra la última (caché). -->
-<footer class="version">v. 04/12 · 10:00 · prueba</footer>
+<footer class="version">v. 04/12 · 16:00 · prueba</footer>
 
 <script>
 /* =========================================================
@@ -4039,6 +4040,193 @@ const RUTINAS = [ETAPA6_S2, ETAPA6, ADAPTACION];
 // RUTINA = la etapa que se está mirando ahora. Cambia con el selector.
 let RUTINA = RUTINAS[0];
 
+/* ---------------------------------------------------------
+   RUTINA DESDE LA BASE (armador, paso 3 · 04/12/2026)
+   La base guarda la rutina en tablas (etapas → semanas → días → bloques → prescripciones)
+   y la biblioteca en "ejercicios". Estas funciones TRADUCEN esas filas a los mismos
+   objetos que antes estaban escritos en el código (RUTINAS y BIBLIOTECA).
+   El resto de la app no se entera de dónde vino la rutina.
+   --------------------------------------------------------- */
+const NOMBRE_FASE = {
+  entrada_en_calor: 'Entrada en calor',
+  movilidad_general: 'Movilidad general',
+  movilidad_especifica: 'Movilidad específica',
+  activacion: 'Activación',
+  potenciacion: 'Potenciación',
+  principal: 'Trabajo principal',
+  complementario: 'Complementario',
+  estiramientos: 'Estiramientos'
+};
+
+// Saca los campos vacíos (null), también adentro de objetos: igual que la verificación del paso 2
+function sinNulos(o) {
+  if (Array.isArray(o)) return o.map(sinNulos);
+  if (o === null || typeof o !== 'object') return o;
+  const r = {};
+  for (const [k, v] of Object.entries(o)) if (v !== null && v !== undefined) r[k] = sinNulos(v);
+  return r;
+}
+const porOrden = (a, b) => a.orden - b.orden;
+
+function bibliotecaDesdeBase(filas) {
+  const biblioteca = {};
+  filas.forEach(e => {
+    biblioteca[e.id] = sinNulos({
+      nombre: e.nombre, familia: e.familia, categoria: e.categoria, patron: e.patron,
+      musculos: e.musculos, material: e.material,
+      precauciones: { etiquetas: e.precauciones_etiquetas, nota: e.precauciones_nota },
+      videos: e.videos, descripcion: e.descripcion, revisar: e.revisar
+    });
+  });
+  return biblioteca;
+}
+
+function prescripcionDesdeBase(p) {
+  return {
+    ...sinNulos({
+      id: p.ejercicio_id, grupo: p.grupo, series: p.series, reps: p.reps, carga: p.carga, rir: p.rir,
+      descanso: p.descanso, dosis: p.dosis, nota: p.nota, previo: p.previo,
+      indicaciones: p.indicaciones && p.indicaciones.length ? p.indicaciones : null
+    }),
+    ...p.extras
+  };
+}
+
+function bloqueDesdeBase(b) {
+  return {
+    ...sinNulos({ nombre: b.nombre, principal: b.principal || null, nota: b.nota, fase: b.fase }),
+    ...b.extras,
+    ejercicios: (b.prescripciones || []).slice().sort(porOrden).map(prescripcionDesdeBase)
+  };
+}
+
+function diaDesdeBase(d) {
+  return {
+    ...sinNulos({ nombre: d.nombre, objetivo: d.objetivo, duracion: d.duracion, intensidad: d.intensidad, reglas: d.reglas }),
+    ...d.extras,
+    bloques: (d.bloques || []).slice().sort(porOrden).map(bloqueDesdeBase)
+  };
+}
+
+// Cada SEMANA de la base es un elemento de RUTINAS (como ETAPA6, ETAPA6_S2, ADAPTACION).
+// Las etapas de una sola semana (la adaptación) no muestran "Semana 1" en el selector.
+function rutinasDesdeBase(etapas) {
+  const rutinas = [];
+  etapas.forEach(et => {
+    const conSemanas = (et.semanas || []).length > 1;
+    (et.semanas || []).forEach(s => {
+      rutinas.push(sinNulos({
+        id: et.clave,
+        semana: conSemanas ? s.numero : null,
+        desde: s.desde,
+        etapa: et.nombre,
+        fechas: s.titulo,
+        rirEn: s.rir_en,
+        reglas: s.reglas || et.reglas
+      }));
+      Object.assign(rutinas[rutinas.length - 1], s.extras, {   // extras: clave propia de la semana…
+        dias: (s.dias || []).slice().sort(porOrden).map(diaDesdeBase)
+      });
+    });
+  });
+  // Mismo orden que tenía el código: la semana más nueva primero; sin fecha, al final
+  return rutinas.sort((a, b) => (b.desde || '').localeCompare(a.desde || ''));
+}
+
+// Lo que se le pide a la base (una sola consulta para toda la rutina).
+// Solo etapas PUBLICADAS del cliente: el entrenador ve lo mismo que Rodrigo.
+const CONSULTA_RUTINA = 'clave,nombre,reglas,clientes!inner(nombre),' +
+  'semanas(numero,desde,titulo,rir_en,reglas,extras,' +
+  'dias(orden,nombre,objetivo,duracion,intensidad,reglas,extras,' +
+  'bloques(orden,nombre,principal,nota,fase,extras,' +
+  'prescripciones(orden,ejercicio_id,grupo,series,reps,carga,rir,descanso,dosis,nota,previo,indicaciones,extras))))';
+
+// Comparación que no depende del orden de los campos (para el control ?comparar)
+function iguales(a, b) {
+  if (a === b) return true;
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  const ka = Object.keys(a).filter(k => a[k] !== undefined), kb = Object.keys(b).filter(k => b[k] !== undefined);
+  return ka.length === kb.length && ka.every(k => iguales(a[k], b[k]));
+}
+
+
+// ¿De dónde sale la rutina? En prueba.html se elige con ?fuente=base (si no, del código, como siempre).
+// Si la base no responde (sin señal en el gimnasio), se usa la última copia guardada en el móvil;
+// si tampoco hay copia, la rutina del código (respaldo mientras dure la transición).
+const PARAMS = new URLSearchParams(location.search);
+const FUENTE = PARAMS.get('fuente') === 'base' ? 'base' : 'codigo';
+const CLAVE_COPIA = 'rutina-de-la-base';
+let origenRutina = 'código';
+let resultadoComparacion = '';
+
+function aplicarRutinaDeLaBase(datos) {
+  const biblioteca = bibliotecaDesdeBase(datos.ejercicios || []);
+  const rutinas = rutinasDesdeBase(datos.etapas || []);
+  if (!rutinas.length || !Object.keys(biblioteca).length) return false;
+  if (PARAMS.has('comparar')) compararConCodigo(biblioteca, rutinas);
+  // Se reemplaza el CONTENIDO de BIBLIOTECA y RUTINAS: el resto del código sigue usando los mismos nombres
+  Object.keys(BIBLIOTECA).forEach(k => delete BIBLIOTECA[k]);
+  Object.assign(BIBLIOTECA, biblioteca);
+  RUTINAS.splice(0, RUTINAS.length, ...rutinas);
+  RUTINA = RUTINAS[0];
+  return true;
+}
+
+async function cargarRutinaDeLaBase() {
+  try {
+    const [etapas, ejercicios] = await Promise.all([
+      db.from('etapas').select(CONSULTA_RUTINA).eq('estado', 'publicada').eq('clientes.nombre', CLIENTE),
+      db.from('ejercicios').select('*')
+    ]);
+    if (etapas.error || ejercicios.error) throw etapas.error || ejercicios.error;
+    const datos = { etapas: etapas.data, ejercicios: ejercicios.data };
+    if (!aplicarRutinaDeLaBase(datos)) throw new Error('La base no devolvió ninguna rutina publicada');
+    guardarLocal(CLAVE_COPIA, { guardado: new Date().toISOString(), ...datos });
+    origenRutina = 'base';
+  } catch (e) {
+    console.warn('No se pudo leer la rutina de la base:', e);
+    usarCopiaDelMovil();
+  }
+}
+
+function usarCopiaDelMovil() {
+  const copia = leerLocal(CLAVE_COPIA, null);
+  if (copia && aplicarRutinaDeLaBase(copia)) {
+    const cuando = new Date(copia.guardado).toLocaleString('es-ES', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    origenRutina = `copia del móvil (${cuando})`;
+  } else {
+    origenRutina = 'código (sin conexión con la base)';
+  }
+}
+
+// Control (?fuente=base&comparar): lo que vino de la base tiene que ser igual a lo del código
+function compararConCodigo(biblioteca, rutinas) {
+  const limpio = o => sinNulos(JSON.parse(JSON.stringify(o)));
+  const dif = [];
+  Object.entries(BIBLIOTECA).forEach(([id, e]) => { if (!iguales(limpio(e), biblioteca[id])) dif.push('ejercicio: ' + id); });
+  Object.keys(biblioteca).forEach(id => { if (!BIBLIOTECA[id]) dif.push('ejercicio de más: ' + id); });
+  let dias = 0;
+  RUTINAS.forEach(r => {
+    const b = rutinas.find(x => claveRutina(x) === claveRutina(r));
+    if (!b) return dif.push('falta: ' + nombreRutina(r));
+    if (!iguales(limpio({ ...r, dias: undefined }), limpio({ ...b, dias: undefined }))) dif.push('cabecera: ' + nombreRutina(r));
+    if (b.dias.length !== r.dias.length) dif.push('cantidad de días: ' + nombreRutina(r));
+    r.dias.forEach((d, i) => { dias++; if (!iguales(limpio(d), b.dias[i])) dif.push(`${nombreRutina(r)} · ${d.nombre}`); });
+  });
+  rutinas.forEach(b => { if (!RUTINAS.some(r => claveRutina(r) === claveRutina(b))) dif.push('de más: ' + nombreRutina(b)); });
+  resultadoComparacion = dif.length
+    ? `⚠ ${dif.length} diferencia(s) con el código (ver consola)`
+    : `✓ igual al código: ${RUTINAS.length} semanas, ${dias} días, ${Object.keys(BIBLIOTECA).length} ejercicios`;
+  console.log('Comparación base vs código:', dif.length ? dif : 'sin diferencias');
+}
+
+function mostrarOrigen() {
+  const pie = document.querySelector('footer.version');
+  if (!pie.dataset.base) pie.dataset.base = pie.textContent;
+  pie.textContent = `${pie.dataset.base} · rutina: ${origenRutina}${resultadoComparacion ? ' · ' + resultadoComparacion : ''}`;
+}
+
 /* =========================================================
    3) JAVASCRIPT: la "lógica". Lee los datos de arriba y
    construye la pantalla. Si cambiás los datos, cambia la app.
@@ -4410,8 +4598,15 @@ function mostrarDia(indice) {
     html += `<button class="boton" onclick="empezarSesion(${indice})">▶ Empezar sesión</button>`;
   }
 
-  // Lista de ejercicios agrupada por bloque (con ✓ en los ya hechos)
+  // Lista de ejercicios agrupada por bloque (con ✓ en los ya hechos).
+  // Fases (04/12): si el bloque tiene fase, se muestra su título al empezar cada fase,
+  // salvo que el bloque ya se llame igual ("3 · Movilidad general").
+  let faseAnterior = null;
   dia.bloques.forEach((bloque, b) => {
+    const nombreFase = NOMBRE_FASE[bloque.fase];
+    const yaLoDice = nombreFase && bloque.nombre.replace(/^\d+\s*·\s*/, '').toLowerCase() === nombreFase.toLowerCase();
+    if (nombreFase && bloque.fase !== faseAnterior && !yaLoDice) html += `<div class="fase">${nombreFase}</div>`;
+    faseAnterior = bloque.fase;
     html += `<h2>${bloque.nombre}</h2>`;
     if (bloque.nota) html += `<p class="nota-bloque">${bloque.nota}</p>`;
     html += `<div class="tarjeta lista-ejercicios">`;
@@ -4934,8 +5129,14 @@ function mostrarLogin(mensaje) {
   };
 }
 
-function entrar(user) {
+async function entrar(user) {
   usuario = user;
+  if (FUENTE === 'base') {
+    document.getElementById('contenido').innerHTML = '<p class="detalle">Cargando tu rutina…</p>';
+    await cargarRutinaDeLaBase();
+    armarSelector();
+    mostrarOrigen();
+  }
   document.getElementById('tabs').hidden = false;
   document.getElementById('selector-etapa').hidden = false;
   document.getElementById('boton-salir').hidden = false;
@@ -5032,11 +5233,16 @@ function diaQueToca() {
   return deHoy >= 0 ? deHoy : 0;
 }
 
+// Opciones del selector de etapa/semana (se rearma si la rutina llega de la base)
+function armarSelector() {
+  document.getElementById('selector-etapa').innerHTML = RUTINAS
+    .map(r => `<option value="${claveRutina(r)}">${nombreRutina(r)}</option>`).join('');
+}
+
 // Arranque: nombre del cliente, opciones del selector y, si no hay sesión iniciada, el login
 (async function arrancar() {
   document.getElementById('cliente').textContent = CLIENTE;
-  document.getElementById('selector-etapa').innerHTML = RUTINAS
-    .map(r => `<option value="${claveRutina(r)}">${nombreRutina(r)}</option>`).join('');
+  armarSelector();
   limpiarSesionesViejas();
   // Una sola vez al pasar a esta versión: la página vieja nunca borraba lo anotado, así que
   // se descarta todo lo que no sea de una sesión en curso (lo de antes ya llegó por WhatsApp).
@@ -5055,6 +5261,7 @@ function diaQueToca() {
   }
   if (!db) {
     // Sin conexión con la base (ej.: no cargó la librería): la app funciona igual y queda el resumen por WhatsApp
+    if (FUENTE === 'base') { usarCopiaDelMovil(); armarSelector(); mostrarOrigen(); }
     elegirEtapa(rutinaQueToca());
     document.getElementById('estado-guardado').textContent = '⚠ Sin conexión con la base: usá el resumen por WhatsApp';
     return;
