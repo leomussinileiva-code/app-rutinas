@@ -182,7 +182,7 @@
 <nav class="tabs" id="tabs"></nav>
 <main id="contenido"></main>
 <!-- Número de versión: cambia en cada subida. Sirve para saber si el navegador muestra la última (caché). -->
-<footer class="version">v. 04/12 · 16:00 · prueba</footer>
+<footer class="version">v. 06/12 · 21:30 · prueba</footer>
 
 <script>
 /* =========================================================
@@ -2170,6 +2170,30 @@ const BIBLIOTECA = {
       ]
     },
     revisar: true
+  },
+  /* --- Nuevo con la semana 3 de la Etapa 6 (07/12/2026) --- */
+  "elevacion-rodilla-carga-pie": {
+    nombre: "Elevación de rodilla con carga en el pie",
+    categoria: "activación",
+    patron: ["flexión de cadera"],
+    musculos: "Flexores de cadera (psoas-ilíaco, recto femoral); tibial anterior sosteniendo la pesa; abdomen para que el tronco no se mueva",
+    material: ["pesa rusa", "cajón"],
+    precauciones: { etiquetas: ["lumbar"], nota: "La espalda baja no se arquea y el tronco no se va hacia atrás: sube la rodilla, no la cadera." },
+    videos: [],
+    descripcion: {
+      musculos: "Fortalecer el flexor de cadera en su recorrido más alto (rodilla por encima de la cadera), con el abdomen controlando la pelvis.",
+      pasos: [
+        "Parate con una pierna arriba de un cajón, de costado, agarrado a un poste. La otra pierna cuelga por fuera del cajón, estirada.",
+        "Pesa rusa liviana colgada del empeine de la pierna que cuelga. Mantené la punta del pie hacia arriba durante todo el recorrido: eso es lo que sostiene la pesa.",
+        "Subí la rodilla hasta que quede más alta que la cadera y sostenela 2 s arriba. Bajá despacio hasta estirar la pierna otra vez.",
+        "Costillas abajo y abdomen apretado: el tronco no se va hacia atrás, la espalda baja no se arquea y la cadera no sube de costado."
+      ],
+      secciones: [
+        { titulo: "Error común", texto: "Subir la cadera o echar el tronco atrás para ganar altura. Sube la rodilla, no la cadera." },
+        { titulo: "Carga", texto: "Es calentamiento: tiene que quedarte margen. Si las últimas reps te cuestan de verdad, la próxima vez bajá la pesa." }
+      ]
+    },
+    revisar: true
   }
 };
 
@@ -3415,6 +3439,117 @@ const ETAPA6_S2 = {
   ]
 };
 
+/* ---------------------------------------------------------
+   ETAPA 6 · SEMANA 3 (desde el 7/12/2026) · primera con fases
+   Lunes: mismos ejercicios de fuerza que la semana 2; cambian el calentamiento
+   (versión corta + flexor de cadera) y la carga de la sentadilla (95 kg, regla que solo baja).
+   Cada bloque indica su fase (decisión del 04/12): la página de Rodrigo no la muestra todavía;
+   prueba.html sí (título de fase).
+   --------------------------------------------------------- */
+const { cierre: _sinGrabate, ...PLIOMETRIA_S2 } = ETAPA6_S2.dias[0].bloques[1];
+
+const ETAPA6_S3 = {
+  id: "etapa6-fin-de-anio",
+  semana: 3,
+  clave: "etapa6-fin-de-anio-s3",
+  desde: "2026-12-07",
+  etapa: "Etapa 6 · Bloque de fin de año",
+  fechas: "Semana 3 · desde el 7 dic 2026",
+  rirEn: "primera-ultima",
+  reglas: [
+    "<b>RIR</b> = cuántas reps más te salían con buena técnica al terminar la serie. El RIR pautado es el mínimo: ninguna serie baja de ese número. <b>Anotá el RIR de la primera serie y el de la última.</b>",
+    "<b>Rango de reps</b> (por ejemplo, 8-12): con la misma carga, buscá sumar reps cada semana. Una rep cuenta solo si sale con la misma técnica que las primeras.",
+    "Los kg que anotás pasan solos a la serie siguiente: si cambiás la carga, corregilos. Cada serie cuenta cuando escribís las reps.",
+    "Descansos con cronómetro. Al final, tocá «Terminar sesión».",
+    "Si aparece dolor lumbar o en una articulación (no cansancio muscular), parás el ejercicio, lo anotás y lo revisamos."
+  ],
+  dias: [
+    // ---------------- LUNES ----------------
+    {
+      nombre: "Lunes · Tren inferior",
+      info: [siVasJusto([
+        "Primero: Extensión de cuádriceps + curl femoral acostado: 2 rondas en lugar de 3.",
+        "Después: Sentadilla búlgara con mancuernas: 3 series en lugar de 4."
+      ])],
+      preguntas: [MOLESTIA_LUMBAR],
+      bloques: [
+        {
+          nombre: "1 · Entrada en calor",
+          fase: "entrada_en_calor",
+          ejercicios: [
+            { id: "bici", dosis: "5 min", nota: "Progresivo." }
+          ]
+        },
+        {
+          nombre: "2 · Movilidad específica",
+          fase: "movilidad_especifica",
+          ejercicios: [
+            {
+              id: "movilidad-tobillo-carga",
+              dosis: "10 oscilaciones + 3 s quieto, por lado",
+              nota: "Pesa de 12-15 kg apoyada en la rodilla. La rodilla avanza en línea con el 2.º-3.er dedo, sin despegar el talón. Si pincha adelante del tobillo, achicá el recorrido."
+            },
+            {
+              id: "movilidad-90-90-cadera",
+              dosis: "5 por lado",
+              nota: "Sentado en el piso, las dos rodillas a 90°. Girá las piernas de un lado al otro con el tronco erguido; si te cuesta, apoyá las manos atrás."
+            },
+            ETAPA6_S2.dias[0].bloques[0].ejercicios.find(e => e.id === "sentadilla-profunda-disco")
+          ]
+        },
+        {
+          nombre: "3 · Activación",
+          fase: "activacion",
+          ejercicios: [
+            {
+              id: "elevacion-rodilla-carga-pie",
+              nuevo: true,
+              dosis: "2×12 por pierna · 2 s arriba",
+              nota: "Pesa rusa liviana (4-6 kg) colgada del empeine. Es calentamiento: tiene que quedarte margen.",
+              anotar: [{ etiqueta: "Kg de la pesa", placeholder: "kg" }]
+            },
+            ETAPA6_S2.dias[0].bloques[0].ejercicios.find(e => e.id === "caminata-lateral-banda"),
+            { id: "plancha-frontal-lateral", dosis: "1 serie: 30 s frontal + 30 s por lado", nota: "Seguidas, abdomen y glúteos apretados." },
+            { id: "elevaciones-talon", dosis: "1×15" },
+            { id: "snap-down", dosis: "2×5", nota: "Caé suave y frená quieto, sin rebotar." }
+          ]
+        },
+        { ...PLIOMETRIA_S2, nombre: "4 · Pliometría", fase: "principal" },
+        {
+          nombre: "5 · Fuerza",
+          fase: "principal",
+          principal: true,
+          ejercicios: [
+            {
+              id: "sentadilla-barra",
+              destacado: true,
+              series: "4",
+              reps: "6",
+              carga: "95 kg en la 1.ª serie",
+              rir: "2-3",
+              descanso: "2-3 min",
+              previo: "Aproximaciones (no se anotan): 20 kg × 8 · 45 kg × 5 · 65 kg × 3 · 80 kg × 1. <br><b>Después de la 1.ª serie</b> (¿cuántas te sobraban?): 3 o más → seguí con 95 kg · 2 → 92,5 kg · 1 o menos → 90 kg. <br>Si alguna serie siguiente te sale con RIR 1 o menos, bajá 2,5 kg en la próxima. <br><b>Si tenés molestia lumbar antes de empezar, arrancá en 90 kg.</b>",
+              indicaciones: ETAPA6.dias[0].bloques[2].ejercicios[0].indicaciones
+            },
+            {
+              id: "sentadilla-bulgara-mancuernas",
+              series: "4",
+              reps: "8-12 por pierna",
+              carga: "10 kg c/u",
+              rir: "2",
+              descanso: "90 s",
+              previo: "Si en la 1.ª serie no llegás a 8 por pierna, o llegás a 8 sin margen, pasá a 7,5 kg. Si perdés el equilibrio pero la pierna todavía da, apoyate con una mano en un poste en lugar de bajar la carga.",
+              indicaciones: ETAPA6.dias[0].bloques[2].ejercicios[1].indicaciones
+            },
+            ...ETAPA6_S2.dias[0].bloques[2].ejercicios.slice(2)
+          ]
+        },
+        { ...comoSemana1(0, 3), nombre: "6 · Estiramientos", fase: "estiramientos" }
+      ]
+    }
+  ]
+};
+
 const ADAPTACION = {
   id: "etapa5-adaptacion",
   etapa: "Etapa 5 · Semana de adaptación",
@@ -4036,7 +4171,7 @@ const ADAPTACION = {
 };
 
 // Lista de etapas y semanas. Al entrar se abre la semana que va por fecha (ver rutinaQueToca).
-const RUTINAS = [ETAPA6_S2, ETAPA6, ADAPTACION];
+const RUTINAS = [ETAPA6_S3, ETAPA6_S2, ETAPA6, ADAPTACION];
 // RUTINA = la etapa que se está mirando ahora. Cambia con el selector.
 let RUTINA = RUTINAS[0];
 
