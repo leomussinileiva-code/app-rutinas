@@ -181,7 +181,7 @@
 <nav class="tabs" id="tabs"></nav>
 <main id="contenido"></main>
 <!-- Número de versión: cambia en cada subida. Sirve para saber si el navegador muestra la última (caché). -->
-<footer class="version">v. 06/12 · 21:30</footer>
+<footer class="version">v. 07/12 · 23:05</footer>
 
 <script>
 /* =========================================================
@@ -3440,6 +3440,8 @@ const ETAPA6_S2 = {
 
 /* ---------------------------------------------------------
    ETAPA 6 · SEMANA 3 (desde el 7/12/2026) · primera con fases
+   Martes: mismos ejercicios que la semana 2; banca 65 con opción a 70, regla única de
+   complementarios y última serie del tríceps en polea al fallo.
    Lunes: mismos ejercicios de fuerza que la semana 2; cambian el calentamiento
    (versión corta + flexor de cadera) y la carga de la sentadilla (95 kg, regla que solo baja).
    Cada bloque indica su fase (decisión del 04/12): la página de Rodrigo no la muestra todavía;
@@ -3544,6 +3546,131 @@ const ETAPA6_S3 = {
           ]
         },
         { ...comoSemana1(0, 3), nombre: "6 · Estiramientos", fase: "estiramientos" }
+      ]
+    },
+    // ---------------- MARTES ----------------
+    // Mismos ejercicios y calentamiento que la semana 2. Cambian: banca (65 con opción a 70),
+    // regla única de los complementarios (reemplaza la del press francés), paralelas 3×8,
+    // inclinado RIR 2 y la última serie del tríceps en polea al fallo, con predicción.
+    {
+      nombre: "Martes · Pecho y tríceps",
+      objetivo: "Fuerza en banca + hipertrofia.",
+      info: [siVasJusto([
+        "Primero: Aperturas con mancuernas: 2 series en lugar de 3.",
+        "Después: Press francés + tríceps en polea: 2 rondas en lugar de 3 (la última sigue siendo al fallo).",
+        "Por último: Press inclinado con mancuernas: 3 series en lugar de 4."
+      ])],
+      // Reglas propias del día (reemplazan las de la semana solo en el martes): RIR con la excepción
+      // del fallo y la regla única de los complementarios (decisión del entrenador, 7/12).
+      reglas: [
+        "<b>RIR</b> = cuántas reps más te salían con buena técnica al terminar la serie. El RIR pautado es el mínimo: ninguna serie baja de ese número (salvo la que dice «al fallo»). <b>Anotá el RIR de la primera serie y el de la última.</b>",
+        "<b>Complementarios, cómo elegir el peso:</b> arrancá con la carga indicada. Si en una serie pasás del máximo del rango, subí en la siguiente. Si no llegás al mínimo, bajá. Si cambiás el peso, cambialo también en la app. Las últimas 2 reps de cada serie tienen que costarte de verdad.",
+        "Una rep cuenta solo si sale con la misma técnica que las primeras.",
+        "Los kg que anotás pasan solos a la serie siguiente. Cada serie cuenta cuando escribís las reps.",
+        "Descansos con cronómetro. Al final, tocá «Terminar sesión».",
+        "Si aparece dolor lumbar o en una articulación (no cansancio muscular), parás el ejercicio, lo anotás y lo revisamos."
+      ],
+      preguntas: [MOLESTIA_LUMBAR],
+      bloques: [
+        { ...comoSemana1(1, 0), nombre: "1 · Entrada en calor", fase: "entrada_en_calor" },
+        {
+          nombre: "2 · Fuerza",
+          fase: "principal",
+          principal: true,
+          ejercicios: [
+            {
+              id: "press-banca-barra",
+              destacado: true,
+              series: "4",
+              reps: "6",
+              carga: "65 kg en la 1.ª serie",
+              rir: "2-3",
+              descanso: "2-3 min",
+              previo: "Aproximaciones (no se anotan): barra sola × 10 · 40 kg × 5 · 50 kg × 3 · 60 kg × 1. <br><b>Después de la 1.ª serie</b> (¿cuántas te sobraban?): 4 o más, sin molestias y con la técnica de siempre → podés pasar a 70 kg · 3 → seguí con 65 kg · 2 → 62,5 kg · 1 o menos → 60 kg. <br><b>Con 70 kg:</b> si una serie te sale con RIR 1 o menos, o no llegás a 6 con buena técnica (glúteos apoyados, sin rebotar la barra en el pecho), volvé a 65 kg en las que quedan. <br><b>⚠ Con 70 kg, solo con barras de seguridad o con alguien que te asista.</b> <br>Con 65 kg o menos: si alguna serie te sale con RIR 1 o menos, bajá 2,5 kg en la próxima. Nunca al fallo.",
+              // Semana 3 (7/12): muñecas y punto de contacto. Solo desde acá; las semanas 1 y 2 quedan como estaban.
+              indicaciones: [
+                "Escápulas juntas y abajo contra el banco, pies firmes.",
+                "El arco sale de la parte alta de la espalda, no de la lumbar.",
+                "Muñecas firmes: la barra va en la base de la palma, encima del antebrazo, no en los dedos. La muñeca no se dobla para atrás. Abajo, visto de costado, el antebrazo queda vertical, justo debajo de la barra.",
+                "La barra baja hasta tocar suave el hueso del medio del pecho (esternón), a la altura de los pezones o un poco más abajo. Toca y sube, sin rebotar.",
+                "Nunca al fallo."
+              ]
+            },
+            {
+              id: "press-inclinado-mancuernas",
+              series: "4",
+              reps: "8-12",
+              carga: "20 kg c/u",
+              rir: "2",
+              descanso: "90 s",
+              indicaciones: [
+                "Banco a unos 30°.",
+                "Bajá hasta sentir el pecho estirado y empujá juntando las mancuernas arriba."
+              ]
+            },
+            {
+              id: "paralelas",
+              series: "3",
+              reps: "8",
+              carga: "Peso corporal",
+              rir: "cerca del fallo",
+              descanso: "90 s",
+              previo: "En kg poné 0. Anotá las reps reales de cada serie, aunque en la última no llegues a 8 (ej.: 8 · 8 · 7), sin hacer reps feas.",
+              indicaciones: [
+                "Bajá hasta que el brazo quede paralelo al suelo, no más.",
+                "Tronco algo inclinado hacia adelante."
+              ]
+            },
+            {
+              id: "aperturas-mancuernas",
+              series: "3",
+              reps: "10-15",
+              carga: "15 kg c/u",
+              rir: "2",
+              descanso: "90 s",
+              indicaciones: [
+                "Banco plano.",
+                "Codos apenas flexionados y fijos.",
+                "Abajo controlá, sin rebote: ahí el hombro está más expuesto."
+              ]
+            },
+            {
+              id: "press-frances-barra-ez",
+              grupo: "A1",
+              series: "3",
+              reps: "8-12",
+              carga: "20 kg",
+              rir: "2",
+              descanso: "Sin descanso → A2",
+              previo: "Superserie: hacés A1 y pasás directo a A2, sin descanso; descansás 90 s después de A2. Anotá las reps de cada ejercicio por separado. <br><b>Nunca menos de 8 ni al fallo</b> (cuidamos el codo): si no llegás a 8, bajá la carga.",
+              indicaciones: ["Codos quietos apuntando al techo, la barra baja hacia la frente."]
+            },
+            {
+              id: "triceps-polea",
+              grupo: "A2",
+              series: "3",
+              reps: "12-20",
+              carga: "35 kg",
+              rir: "2 · última al fallo",
+              descanso: "90 s al terminar el par",
+              previo: "<b>Última serie al fallo:</b> antes de empezarla, anotá cuántas creés que te van a salir y después cuántas salieron. Fallo = no sale otra rep sin mover los hombros ni el tronco.",
+              indicaciones: ["Extensión hacia abajo: codos pegados al cuerpo, extendé del todo abajo."],
+              anotar: [
+                { etiqueta: "Última serie: ¿cuántas creías que te iban a salir?", placeholder: "reps" },
+                { etiqueta: "Última serie: ¿cuántas salieron?", placeholder: "reps" }
+              ]
+            }
+          ]
+        },
+        {
+          ...comoSemana1(1, 2),
+          nombre: "3 · Estiramientos",
+          fase: "estiramientos",
+          ejercicios: comoSemana1(1, 2).ejercicios.map((e, i) =>
+            i === 0 ? { ...e, nombre: "Pectoral en pared · brazo a 90°" } :
+            i === 1 ? { ...e, nombre: "Pectoral en pared · brazo a 120-135°", nota: "Igual, con el brazo en diagonal hacia arriba, más alto que el hombro: estira más la parte baja del pecho." } :
+            e)
+        }
       ]
     }
   ]
