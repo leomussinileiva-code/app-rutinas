@@ -181,7 +181,7 @@
 <nav class="tabs" id="tabs"></nav>
 <main id="contenido"></main>
 <!-- Número de versión: cambia en cada subida. Sirve para saber si el navegador muestra la última (caché). -->
-<footer class="version">v. 08/12 · 23:15</footer>
+<footer class="version">v. 08/12 · 23:05</footer>
 
 <script>
 /* =========================================================
@@ -1902,6 +1902,31 @@ const BIBLIOTECA = {
       ],
       secciones: [
         { titulo: "Está bien hecho si", texto: "Sentís el estiramiento en la pantorrilla, no en la espalda. Los talones no tienen que tocar el piso." }
+      ]
+    },
+    revisar: true
+  },
+  "estiramiento-cuadriceps-sentado-suelo": {
+    nombre: "Cuádriceps sentado en el suelo",
+    familia: "estiramientos",
+    categoria: "estiramiento",
+    patron: ["estiramiento"],
+    musculos: "Cuádriceps (y flexor de cadera si te inclinás más atrás)",
+    material: ["peso corporal"],
+    precauciones: {
+      etiquetas: ["rodilla"],
+      nota: "La rodilla doblada al costado queda en flexión máxima con algo de giro: si molesta por dentro o por fuera de la rodilla (no el estiramiento del muslo), se cambia por el de cuádriceps acostado de costado."
+    },
+    videos: [],
+    descripcion: {
+      musculos: "Estirar la parte de adelante del muslo.",
+      pasos: [
+        "Sentado, una pierna estirada adelante y la otra doblada con el pie al costado de la cadera, apuntando hacia atrás.",
+        "Apoyá las manos atrás e inclinate de a poco hacia atrás.",
+        "Pará cuando sientas el estiramiento en el muslo de la pierna doblada."
+      ],
+      secciones: [
+        { titulo: "Está bien hecho si", texto: "Lo sentís en el muslo, no en la rodilla. Si la rodilla molesta, no te inclines tanto." }
       ]
     },
     revisar: true
@@ -3807,7 +3832,13 @@ const ETAPA6_S3 = {
           nombre: "5 · Estiramientos",
           fase: "estiramientos",
           // Gemelo en pared → Gemelos en V invertida (pedido del entrenador, 8/12)
-          ejercicios: comoSemana1(2, 5).ejercicios.map(e => e.id !== "estiramiento-gemelo-pared" ? e : {
+          // Cuádriceps en pared → Cuádriceps sentado en el suelo (en la rambla no hay pared; pedido del 8/12)
+          ejercicios: comoSemana1(2, 5).ejercicios.map(e => e.id === "estiramiento-cuadriceps-pared" ? {
+            id: "estiramiento-cuadriceps-sentado-suelo",
+            nuevo: true,
+            dosis: "30 s por pierna",
+            nota: "Pie de la pierna doblada al costado de la cadera, manos atrás. Inclinate hasta sentirlo en el muslo; si molesta la rodilla, no bajes tanto."
+          } : e.id !== "estiramiento-gemelo-pared" ? e : {
             id: "estiramiento-gemelos-v-invertida",
             nuevo: true,
             dosis: "30 s con las rodillas estiradas + 30 s con las rodillas un poco flexionadas",
