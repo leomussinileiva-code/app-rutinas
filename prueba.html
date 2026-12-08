@@ -182,7 +182,7 @@
 <nav class="tabs" id="tabs"></nav>
 <main id="contenido"></main>
 <!-- Número de versión: cambia en cada subida. Sirve para saber si el navegador muestra la última (caché). -->
-<footer class="version">v. 08/12 · 12:00 · prueba</footer>
+<footer class="version">v. 08/12 · 23:15 · prueba</footer>
 
 <script>
 /* =========================================================
@@ -1856,6 +1856,57 @@ const BIBLIOTECA = {
     },
     revisar: true
   },
+  "salto-patinador-diagonal": {
+    nombre: "Salto de patinador en diagonal",
+    familia: "saltos",
+    categoria: "pliometría",
+    patron: ["salto", "aterrizaje", "desplazamiento lateral", "desplazamiento hacia adelante"],
+    musculos: "Glúteo medio, cuádriceps, tobillo (estabilidad)",
+    material: ["peso corporal"],
+    precauciones: {
+      etiquetas: ["tobillo", "rodilla"],
+      nota: "Progresión del salto de patinador con pausa: saltos encadenados y con avance hacia adelante, así que la caída tiene que frenar también el impulso horizontal (más carga en el tobillo y en el control de la rodilla). Si la caída no es estable, se vuelve a la pausa de 2 s."
+    },
+    videos: [],
+    descripcion: {
+      musculos: "Frenar y volver a salir desde una pierna yendo en diagonal, como en un cambio de dirección del fútbol.",
+      pasos: [
+        "Saltás hacia adelante y hacia el costado, y caés en una sola pierna.",
+        "Desde esa pierna saltás hacia adelante y hacia el otro lado: vas avanzando en zigzag.",
+        "Los saltos van encadenados, sin quedarte quieto entre uno y otro."
+      ],
+      secciones: [
+        { titulo: "Cómo tenés que caer", texto: "Caída suave y silenciosa, con la rodilla apuntando hacia el pie (que no se vaya para adentro) y el tronco quieto." },
+        { titulo: "Cuándo volver a la pausa", texto: "Si una caída hace ruido, la rodilla se va para adentro o tenés que apoyar el otro pie: hacé el resto frenando 2 s quieto en cada caída." }
+      ]
+    },
+    revisar: true
+  },
+  "estiramiento-gemelos-v-invertida": {
+    nombre: "Gemelos en V invertida",
+    familia: "estiramientos",
+    categoria: "estiramiento",
+    patron: ["estiramiento"],
+    musculos: "Gemelos y sóleo (y de paso isquiosurales)",
+    material: ["peso corporal"],
+    precauciones: {
+      etiquetas: ["muñeca", "hombro"],
+      nota: "Carga peso en las manos. Si los isquiosurales tiran mucho, se flexionan un poco las rodillas para que el estiramiento quede en el gemelo."
+    },
+    videos: [],
+    descripcion: {
+      musculos: "Estirar la parte de atrás de la pierna después de correr.",
+      pasos: [
+        "Manos y pies en el piso, separados al ancho de hombros y de cadera.",
+        "Subí la cadera hasta que el cuerpo quede como una V al revés.",
+        "Empujá los talones hacia el piso sin forzar, con la espalda larga."
+      ],
+      secciones: [
+        { titulo: "Está bien hecho si", texto: "Sentís el estiramiento en la pantorrilla, no en la espalda. Los talones no tienen que tocar el piso." }
+      ]
+    },
+    revisar: true
+  },
   "carrera-caminata": {
     nombre: "Carrera-caminata",
     familia: "carrera",
@@ -3441,6 +3492,8 @@ const ETAPA6_S2 = {
 
 /* ---------------------------------------------------------
    ETAPA 6 · SEMANA 3 (desde el 7/12/2026) · primera con fases
+   Miércoles: igual que la semana 2 salvo el salto de patinador en diagonal (NUEVO), pasadas 6
+   y la consigna de intensidad de la carrera.
    Martes: mismos ejercicios que la semana 2; banca 65 con opción a 70, regla única de
    complementarios y última serie del tríceps en polea al fallo.
    Lunes: mismos ejercicios de fuerza que la semana 2; cambian el calentamiento
@@ -3449,6 +3502,9 @@ const ETAPA6_S2 = {
    prueba.html sí (título de fase).
    --------------------------------------------------------- */
 const { cierre: _sinGrabate, ...PLIOMETRIA_S2 } = ETAPA6_S2.dias[0].bloques[1];
+
+// ABC de la semana 2 sin el cierre de video (el miércoles de la semana 3 pide otro).
+const { cierre: _videoS2, ...PATINADOR_S2_SIN_VIDEO } = ETAPA6_S2.dias[2].bloques[1];
 
 const ETAPA6_S3 = {
   id: "etapa6-fin-de-anio",
@@ -3671,6 +3727,93 @@ const ETAPA6_S3 = {
             i === 0 ? { ...e, nombre: "Pectoral en pared · brazo a 90°" } :
             i === 1 ? { ...e, nombre: "Pectoral en pared · brazo a 120-135°", nota: "Igual, con el brazo en diagonal hacia arriba, más alto que el hombro: estira más la parte baja del pecho." } :
             e)
+        }
+      ]
+    },
+    // ---------------- MIÉRCOLES ----------------
+    // Mismo calentamiento y ABC que las semanas 1 y 2 y la misma carrera-caminata 4 × (4' + 1'),
+    // con consigna de intensidad nueva. Cambian: salto de patinador en diagonal (NUEVO, 2 vueltas
+    // de 6) y pasadas 6 (eran 5). La molestia del día siguiente se pregunta el jueves («antes»).
+    {
+      ...ETAPA6.dias[2],   // objetivo, alerta de molestias y "Dónde y qué llevar": iguales a la semana 1
+      reglas: [
+        "Todo se mide por tiempo, no por velocidad.",
+        "Si llegás con las piernas pesadas, las pasadas son lo primero que se saca.",
+        "Anotá cada ejercicio en la app apenas lo terminás.",
+        "Al final, tocá «Terminar sesión»."
+      ],
+      preguntas: [
+        { etiqueta: "Molestias durante la carrera (0 a 10)", placeholder: "0 = nada" },
+        { etiqueta: "¿Dónde?", placeholder: "tibia, Aquiles, rodilla, lumbar…" }
+      ],
+      bloques: [
+        {
+          ...comoSemana1(2, 0),
+          nombre: "1 · Entrada en calor",
+          fase: "entrada_en_calor",
+          ejercicios: comoSemana1(2, 0).ejercicios.slice(0, 6)
+        },
+        {
+          ...comoSemana1(2, 0),
+          nombre: "2 · Activación",
+          fase: "activacion",
+          ejercicios: comoSemana1(2, 0).ejercicios.slice(6)
+        },
+        {
+          ...PATINADOR_S2_SIN_VIDEO,
+          nombre: "3 · ABC de carrera + pliometría",
+          fase: "principal",
+          ejercicios: PATINADOR_S2_SIN_VIDEO.ejercicios.map(e => e.id !== "salto-patinador" ? e : {
+            id: "salto-patinador-diagonal",
+            nuevo: true,
+            dosis: "2 vueltas de 6 saltos (3 por pierna) · ≈ 5 m caminando entre vueltas",
+            nota: "Saltos encadenados en zigzag. Si una caída hace ruido, la rodilla se te va hacia adentro o tenés que apoyar el otro pie: hacé el resto frenando 2 s quieto en cada caída, y anotalo.",
+            anotar: [
+              { etiqueta: "¿Tuviste que frenar con pausa en alguna caída?", opciones: ["No", "Sí"] },
+              { etiqueta: "Si frenaste: ¿en cuántas caídas?", placeholder: "ej.: 3" }
+            ]
+          }),
+          cierre: { titulo: "🎥 Video obligatorio", texto: "Mandame un video del salto de patinador en diagonal, de frente." }
+        },
+        {
+          nombre: "4 · Carrera",
+          fase: "principal",
+          nota: "Por la rambla. Si aparece una molestia de más de 3/10 en tibia, Aquiles, rodilla o zona lumbar, o una que empeora al correr: <b>cortá y avisá</b>.",
+          ejercicios: [
+            {
+              id: "carrera-caminata",
+              dosis: "4 × (4 min trotando + 1 min caminando) · 16 min corriendo en total",
+              nota: "Ritmo controlado y sostenido: que trabajes, pero no a morir. Referencia: tenés que poder decir una frase completa sin cortarla para respirar. Los 4 minutos de cada bloque tienen que salir parejos: si el último minuto se te hace mucho más duro que el primero, arrancaste rápido; en el bloque siguiente arrancá más lento. Si sentís que pisás pesado: pasos más cortos y más rápidos.",
+              anotar: [
+                { etiqueta: "¿Completaste el formato?", opciones: ["Sí, completo", "Lo corté antes"] },
+                { etiqueta: "Si lo cortaste: ¿hasta dónde llegaste?", placeholder: "ej.: 3 de 4" },
+                { etiqueta: "Ritmo (si el reloj lo da)", placeholder: "min/km" },
+                { etiqueta: "Pulsaciones (si el reloj las da)", placeholder: "media / máx." }
+              ]
+            },
+            { id: "piques-progresivos", dosis: "2 × 20 m", nota: "En llano, de suave a rápido. Que el segundo llegue a la velocidad de las pasadas." },
+            {
+              id: "pasadas",
+              dosis: "6 repeticiones · 70-80 % · bajada caminando + ≈ 90 s",
+              nota: "A · en cuesta (la preferida): 40-50 m. B · en llano, si no encontrás subida: 30-40 m. C · si no hay pasto ni subida: ese día no las hacés. Rápido y suelto, como para ir a buscar una pelota: <b>no a fondo, tampoco la última.</b> Cronometrá cada una entre las mismas dos marcas: tienen que salir parecidas (±1 s). Si una sale claramente más lenta, terminás ahí. Si una sale mucho más rápida que las otras, te pasaste: en la siguiente, volvé al ritmo de antes.",
+              anotar: [
+                { etiqueta: "¿Dónde las hiciste?", opciones: ["A · Cuesta", "B · Llano", "C · No las hice"] },
+                ...[1, 2, 3, 4, 5, 6].map(n => ({ etiqueta: `Pasada ${n}`, placeholder: "segundos" }))
+              ]
+            }
+          ]
+        },
+        {
+          ...comoSemana1(2, 5),
+          nombre: "5 · Estiramientos",
+          fase: "estiramientos",
+          // Gemelo en pared → Gemelos en V invertida (pedido del entrenador, 8/12)
+          ejercicios: comoSemana1(2, 5).ejercicios.map(e => e.id !== "estiramiento-gemelo-pared" ? e : {
+            id: "estiramiento-gemelos-v-invertida",
+            nuevo: true,
+            dosis: "30 s con las rodillas estiradas + 30 s con las rodillas un poco flexionadas",
+            nota: "Cadera arriba y talones hacia el piso. Con las rodillas estiradas estirás el gemelo; con las rodillas flexionadas, el sóleo."
+          })
         }
       ]
     }
