@@ -181,7 +181,7 @@
 <nav class="tabs" id="tabs"></nav>
 <main id="contenido"></main>
 <!-- Número de versión: cambia en cada subida. Sirve para saber si el navegador muestra la última (caché). -->
-<footer class="version">v. 08/12 · 23:05</footer>
+<footer class="version">v. 09/12 · 23:55</footer>
 
 <script>
 /* =========================================================
@@ -2053,6 +2053,46 @@ const BIBLIOTECA = {
     },
     revisar: true
   },
+  "dominadas-supinas": {
+    nombre: "Dominadas supinas",
+    familia: "dominadas",
+    categoria: "fuerza",
+    patron: ["tracción vertical"],
+    musculos: "Dorsal ancho, bíceps",
+    material: ["barra de dominadas", "banda de asistencia"],
+    precauciones: { etiquetas: ["hombro", "codo"], nota: "Sin balanceo ni patada. Si molesta el codo o el tendón del bíceps, cortar." },
+    videos: [],
+    descripcion: {
+      musculos: "Dorsal ancho y bíceps (con las palmas hacia vos, el bíceps trabaja más que con agarre prono).",
+      pasos: [
+        "Agarrá la barra con las palmas hacia vos, al ancho de los hombros.",
+        "Colgado con los brazos estirados, bajá los hombros (lejos de las orejas) antes de tirar.",
+        "Subí el pecho hacia la barra sin balancearte ni patear.",
+        "Bajá controlado hasta estirar los brazos del todo."
+      ]
+    },
+    revisar: true
+  },
+  "curl-21-barra-ez": {
+    nombre: "Curl 21 con barra EZ",
+    familia: "curl-biceps",
+    categoria: "fuerza",
+    patron: ["flexión de codo"],
+    musculos: "Bíceps",
+    material: ["barra EZ"],
+    precauciones: { etiquetas: ["codo"], nota: "Carga bastante menor que en el curl EZ. Los kg no se comparan con los del curl EZ." },
+    videos: [],
+    descripcion: {
+      musculos: "Bíceps en todo el recorrido, por partes y completo, sin soltar la barra.",
+      pasos: [
+        "7 reps de abajo hasta la mitad (codos a 90°).",
+        "Sin soltar la barra, 7 reps de la mitad hasta arriba.",
+        "Sin soltar la barra, 7 reps completas.",
+        "Codos quietos al costado del cuerpo y sin balancear el tronco."
+      ]
+    },
+    revisar: true
+  },
   "curl-inclinado-mancuernas": {
     nombre: "Curl inclinado con mancuernas",
     familia: "curl-biceps",
@@ -3517,6 +3557,8 @@ const ETAPA6_S2 = {
 
 /* ---------------------------------------------------------
    ETAPA 6 · SEMANA 3 (desde el 7/12/2026) · primera con fases
+   Cambio del 9/12 (lluvia y viaje): miércoles = plan B de espalda + bíceps; jueves = la
+   carrera del miércoles, sin cambios. Viernes 11/12: WOD opcional, a definir.
    Miércoles: igual que la semana 2 salvo el salto de patinador en diagonal (NUEVO), pasadas 6
    y la consigna de intensidad de la carrera.
    Martes: mismos ejercicios que la semana 2; banca 65 con opción a 70, regla única de
@@ -3755,12 +3797,147 @@ const ETAPA6_S3 = {
         }
       ]
     },
-    // ---------------- MIÉRCOLES ----------------
+    // ---------------- MIÉRCOLES (plan B, 9/12) ----------------
+    // Cambio de la semana por lluvia y viaje (decisión del entrenador, 9/12): el miércoles pasa a
+    // espalda + bíceps y la corrida pasa al jueves 10/12. El jueves de trap bar y el viernes de
+    // frontal + press militar no se hacen esta semana.
+    {
+      nombre: "Miércoles · Espalda y bíceps",
+      duracion: "~55 min",
+      reglas: [
+        "<b>RIR</b> = cuántas reps más te salían con buena técnica al terminar la serie. El RIR pautado es el mínimo: ninguna serie baja de ese número (salvo la que dice «al fallo»). <b>Anotá el RIR de la primera serie y el de la última.</b>",
+        "<b>Complementarios, cómo elegir el peso:</b> arrancá con la carga indicada. Si en una serie pasás del máximo del rango, subí en la siguiente. Si no llegás al mínimo, bajá. Si cambiás el peso, cambialo también en la app.",
+        "Una rep cuenta solo si sale con la misma técnica que las primeras.",
+        "Los kg que anotás pasan solos a la serie siguiente. Cada serie cuenta cuando escribís las reps.",
+        "Descansos con cronómetro. Al final, tocá «Terminar sesión».",
+        "Si aparece dolor lumbar o en una articulación (no cansancio muscular), parás el ejercicio, lo anotás y lo revisamos."
+      ],
+      preguntas: [MOLESTIA_LUMBAR],
+      bloques: [
+        {
+          nombre: "1 · Entrada en calor",
+          fase: "entrada_en_calor",
+          ejercicios: [
+            { id: "remo-ergometro", dosis: "5 min", nota: "Suave, a un ritmo en el que puedas hablar." }
+          ]
+        },
+        {
+          nombre: "2 · Activación",
+          fase: "activacion",
+          ejercicios: [
+            { id: "pull-apart-banda", dosis: "× 12" },
+            {
+              id: "activacion-dorsal-banda",
+              dosis: "× 12",
+              nota: "El tronco no se mueve y los codos no se doblan: si se doblan, pasa a ser un remo.",
+              indicaciones: [
+                "Banda atada arriba (a la altura de la cabeza o más). Parado de frente, a un paso, con una mano en cada punta de la banda y los brazos estirados hacia adelante y arriba.",
+                "Primero bajá los hombros (alejalos de las orejas). Después, con los brazos estirados (codos apenas flojos), llevá las manos hasta los costados del muslo, como para meterlas en los bolsillos.",
+                "Apretá 1 s abajo, sintiendo el costado de la espalda (debajo de la axila), y volvé despacio.",
+                "El tronco no se mueve y los codos no se doblan: si se doblan, pasa a ser un remo."
+              ]
+            },
+            { id: "plancha-frontal-lateral", dosis: "2 series: 30 s frontal + 20-30 s por lado", nota: "Costillas abajo, glúteos apretados, sin que la cadera caiga." }
+          ]
+        },
+        {
+          nombre: "3 · Fuerza",
+          fase: "principal",
+          principal: true,
+          ejercicios: [
+            {
+              id: "remo-barra-codos-pegados",
+              destacado: true,
+              series: "4",
+              reps: "8",
+              carga: "La que te deje RIR 3",
+              rir: "3",
+              descanso: "90 s",
+              previo: "Aproximaciones (no se anotan): barra sola × 10 · liviano × 6 · cercano al de trabajo × 4. <br>Si una serie te sale con RIR 4 o más, subí en la siguiente; con RIR 2 o menos, bajá. <br><b>Si la espalda se redondea o el tronco sube para terminar la rep, bajá la carga.</b> Si tenés molestia lumbar, cortá y avisá.",
+              indicaciones: [
+                "Tronco inclinado con bisagra de cadera, espalda larga, abdomen firme, rodillas apenas flexionadas.",
+                "Tirá la barra hacia el ombligo con los codos pegados al cuerpo."
+              ]
+            },
+            {
+              id: "dominadas-supinas",
+              nuevo: true,
+              series: "4",
+              reps: "6",
+              carga: "Peso corporal",
+              rir: "1-2",
+              descanso: "90 s",
+              previo: "En kg poné 0. Si no llegás a 6 limpias, terminá la serie con banda de asistencia y anotá abajo cuántas salieron sin ayuda.",
+              indicaciones: [
+                "Palmas hacia vos, agarre al ancho de hombros.",
+                "Arrancá colgado con los brazos estirados y los hombros activos (lejos de las orejas).",
+                "Subí el pecho hacia la barra sin balancearte ni patear y bajá controlado hasta estirar."
+              ],
+              anotar: [
+                { etiqueta: "¿Cuántas salieron sin ayuda en cada serie?", placeholder: "ej.: 6 · 6 · 5 · 4" }
+              ]
+            },
+            {
+              id: "jalon-pecho",
+              series: "3",
+              reps: "10-12",
+              carga: "45 kg",
+              rir: "2",
+              descanso: "90 s",
+              indicaciones: ["Pecho arriba, hombros lejos de las orejas, barra a la parte alta del pecho sin balancearte."]
+            },
+            {
+              id: "curl-barra-ez",
+              series: "3",
+              reps: "8-12",
+              carga: "25 kg",
+              rir: "1-2",
+              descanso: "60 s",
+              indicaciones: ["Codos quietos al costado del cuerpo, sin balancear el tronco.", "Bajá lento."]
+            },
+            {
+              id: "curl-inclinado-mancuernas",
+              series: "3",
+              reps: "10-12",
+              carga: "10 kg c/u",
+              rir: "1-2",
+              descanso: "90 s",
+              indicaciones: ["Banco inclinado moderado, brazos colgando, codos que no se vayan hacia adelante.", "Bajá lento hasta estirar."]
+            },
+            {
+              id: "curl-21-barra-ez",
+              nuevo: true,
+              series: "2",
+              reps: "21",
+              carga: "Bastante menos que el curl EZ",
+              rir: "2.ª serie al fallo",
+              descanso: "2 min",
+              previo: "Sin soltar la barra: 7 de abajo hasta la mitad + 7 de la mitad hasta arriba + 7 completas. Llegás con el bíceps cansado: el peso es bastante menor que el del curl EZ de hoy. Si no completás las 7 completas, bajá la carga para la 2.ª serie. <br><b>2.ª serie al fallo:</b> que no salga otra rep sin balancear el tronco ni adelantar los codos.",
+              indicaciones: ["Codos quietos al costado del cuerpo.", "Sin balancear el tronco."],
+              anotar: [
+                { etiqueta: "Kg de la barra", placeholder: "kg" }
+              ]
+            }
+          ]
+        },
+        {
+          nombre: "4 · Estiramientos",
+          fase: "estiramientos",
+          ejercicios: [
+            { id: "estiramiento-biceps-pared", dosis: "30 s por brazo" },
+            { id: "estiramiento-dorsal-banco", dosis: "30 s" },
+            { id: "estiramiento-postura-nino", dosis: "30 s" }
+          ]
+        }
+      ]
+    },
+    // ---------------- JUEVES (la corrida del miércoles, 10/12) ----------------
     // Mismo calentamiento y ABC que las semanas 1 y 2 y la misma carrera-caminata 4 × (4' + 1'),
     // con consigna de intensidad nueva. Cambian: salto de patinador en diagonal (NUEVO, 2 vueltas
     // de 6) y pasadas 6 (eran 5). La molestia del día siguiente se pregunta el jueves («antes»).
     {
       ...ETAPA6.dias[2],   // objetivo, alerta de molestias y "Dónde y qué llevar": iguales a la semana 1
+      nombre: "Jueves · Carrera + pliometría",
       reglas: [
         "Todo se mide por tiempo, no por velocidad.",
         "Si llegás con las piernas pesadas, las pasadas son lo primero que se saca.",
