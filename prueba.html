@@ -166,6 +166,67 @@
   .fila-serie.encabezado { font-size: 11px; color: var(--suave); text-transform: uppercase; letter-spacing: .03em; margin-bottom: -2px; }
   .fila-serie.encabezado span { padding-left: 4px; }
   pre.resumen-texto { white-space: pre-wrap; font-size: 13px; background: var(--fondo); padding: 10px; border-radius: 8px; }
+
+  /* ===== INTERACCIONES (15/12/2026) ===== */
+  /* Botones grandes: fáciles de tocar con una mano y con las manos transpiradas */
+  .boton { min-height: 52px; }
+  .botonera { grid-template-columns: 72px 1fr; }
+  .tab { min-height: 40px; }
+  .item-ejercicio { min-height: 56px; }
+  .item-ejercicio .marca { flex-basis: 32px; height: 32px; }
+  /* Series: dos líneas, con − y + al lado de los kg y de las reps */
+  .serie2 { border-top: 1px solid var(--borde); padding: 8px 0 6px; }
+  .ayuda-registro + .serie2 { border-top: 0; }
+  .serie2-cab { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--suave); margin-bottom: 6px; min-height: 20px; }
+  .serie2-cab .rir-fila { display: flex; align-items: center; gap: 6px; }
+  .serie2-cab .rir-fila input { width: 64px; height: 40px; text-align: center; padding: 6px; }
+  .serie2-datos { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; }
+  .ajuste { display: grid; grid-template-columns: 44px minmax(0,1fr) 44px; border: 1px solid var(--borde); border-radius: 10px; overflow: hidden; background: var(--fondo); }
+  .ajuste button { border: 0; background: var(--acento-claro); color: var(--acento); font-size: 22px; font-weight: 600; min-height: 48px; cursor: pointer; touch-action: manipulation; }
+  .ajuste button { -webkit-tap-highlight-color: transparent; }
+  .ajuste button:active { background: var(--acento); color: white; }
+  .ajuste label { display: grid; align-content: center; text-align: center; font-size: 10px; color: var(--suave); text-transform: uppercase; letter-spacing: .04em; }
+  .ajuste input { border: 0; border-radius: 0; background: transparent; text-align: center; padding: 0 2px; font-size: 18px; font-weight: 600; height: 26px; }
+  .ajuste input:focus { outline: 2px solid var(--acento); outline-offset: -2px; }
+  /* Fases que se abren y se cierran */
+  details.grupo { margin: 14px 0 0; }
+  details.grupo > summary { list-style: none; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 12px; border-radius: 12px; background: var(--tarjeta); border: 1px solid var(--borde); color: var(--texto); }
+  details.grupo > summary::-webkit-details-marker { display: none; }
+  details.grupo > summary .nombre { flex: 1; font-weight: 700; font-size: 15px; }
+  details.grupo > summary .cuenta { font-size: 13px; color: var(--suave); }
+  details.grupo > summary .flecha { color: var(--suave); transition: transform .2s; }
+  details.grupo[open] > summary .flecha { transform: rotate(90deg); }
+  details.grupo.completo > summary { background: var(--acento-claro); border-color: var(--acento-claro); }
+  details.grupo.completo > summary .cuenta { color: var(--acento); font-weight: 600; }
+  details.grupo > .dentro { padding-top: 2px; }
+  details.grupo > .dentro h2 { margin-top: 14px; }
+  /* Anillo de progreso de la sesión */
+  .avance { display: flex; align-items: center; gap: 14px; }
+  .avance b { display: block; font-size: 16px; }
+  .avance small { color: var(--suave); font-size: 13px; }
+  .anillo circle { fill: none; stroke-width: 7; }
+  .anillo .fondo-anillo { stroke: var(--borde); }
+  .anillo .lleno { stroke: var(--acento); stroke-linecap: round; transition: stroke-dashoffset .4s; }
+  .anillo text { font-size: 15px; font-weight: 700; fill: var(--texto); }
+  /* Deslizar entre ejercicios */
+  .pista-deslizar { text-align: center; font-size: 12px; color: var(--suave); margin: 2px 0 0; }
+  @keyframes entra-der { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+  @keyframes entra-izq { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+  .entra-der { animation: entra-der .18s ease-out; }
+  .entra-izq { animation: entra-izq .18s ease-out; }
+  /* Cronómetro de descanso: barra fija abajo */
+  #descanso { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--texto); color: white; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); box-shadow: 0 -4px 16px rgba(0,0,0,.15); }
+  #descanso .in { max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: minmax(0,1fr) auto auto; gap: 8px; align-items: center; }
+  #descanso .tiempo { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  #descanso small { display: block; font-size: 12px; opacity: .8; }
+  #descanso button { min-height: 48px; min-width: 64px; border: 0; border-radius: 10px; font: inherit; font-size: 15px; font-weight: 600; background: rgba(255,255,255,.15); color: white; cursor: pointer; }
+  #descanso.listo { background: var(--acento); }
+  #descanso.listo button.cerrar { background: white; color: var(--acento); }
+  body.con-descanso { padding-bottom: 92px; }
+  /* Aviso corto al marcar como hecho */
+  #aviso-flotante { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); z-index: 11; background: var(--acento); color: white; border-radius: 999px; padding: 8px 16px; font-size: 14px; font-weight: 600; box-shadow: 0 4px 14px rgba(0,0,0,.15); opacity: 0; pointer-events: none; transition: opacity .2s; max-width: calc(100% - 32px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #aviso-flotante.visible { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .entra-der, .entra-izq { animation: none; } .anillo .lleno, details.grupo > summary .flecha, #aviso-flotante { transition: none; } }
 </style>
 </head>
 <body>
@@ -182,7 +243,16 @@
 <nav class="tabs" id="tabs"></nav>
 <main id="contenido"></main>
 <!-- Número de versión: cambia en cada subida. Sirve para saber si el navegador muestra la última (caché). -->
-<footer class="version">v. 09/12 · 23:55 · prueba</footer>
+<footer class="version">v. 15/12 · 01:30 · prueba</footer>
+<!-- Cronómetro de descanso (15/12): aparece solo al anotar las reps de una serie -->
+<div id="descanso" hidden role="status" aria-live="polite">
+  <div class="in">
+    <div><small id="descanso-texto">Descanso</small><div class="tiempo" id="descanso-tiempo">0:00</div></div>
+    <button type="button" onclick="sumarDescanso(15)">+15 s</button>
+    <button type="button" class="cerrar" onclick="cerrarDescanso()">Listo</button>
+  </div>
+</div>
+<div id="aviso-flotante" role="status" aria-live="polite"></div>
 
 <script>
 /* =========================================================
@@ -4925,15 +4995,22 @@ function formularioRegistro(ej, idEj) {
   const nombreSerie = ej.grupo ? 'Vuelta' : 'Serie'; // en una superserie hablamos de vueltas
   const modo = modoRir(ej);
   // Encabezado de columnas: cuando ya escribió, el placeholder desaparece y no se sabe qué es cada casilla
-  let filas = `
-      <div class="fila-serie encabezado${modo !== 'ultima' ? ' con-rir' : ''}"><span></span><span>kg</span><span>reps</span>${modo === 'todas' ? '<span>RIR</span>' : modo === 'primera-ultima' ? '<span>RIR 1.ª</span>' : ''}</div>`;
+  // SERIES (15/12): dos líneas por serie y botones − / + al lado de los kg (±2,5) y de las reps (±1),
+  // así no hace falta abrir el teclado. Los campos (data-id) son los mismos de siempre.
+  const ajuste = (id, tipo, unidad, teclado) => `
+        <div class="ajuste">
+          <button type="button" data-ajuste="${tipo}" data-para="${id}" data-delta="-1" aria-label="Menos ${unidad}">−</button>
+          <label>${unidad}<input inputmode="${teclado}" data-id="${id}" aria-label="${unidad}"></label>
+          <button type="button" data-ajuste="${tipo}" data-para="${id}" data-delta="1" aria-label="Más ${unidad}">+</button>
+        </div>`;
+  let filas = '';
   for (let s = 1; s <= cantidadSeries; s++) {
+    const rir = rirEnFila(modo, s)
+      ? `<span class="rir-fila">RIR${modo === 'primera-ultima' ? ' 1.ª' : ''} <input inputmode="numeric" placeholder="–" data-id="${idEj}-s${s}-rir" aria-label="RIR de la ${nombreSerie.toLowerCase()} ${s}"></span>` : '';
     filas += `
-      <div class="fila-serie${modo !== 'ultima' ? ' con-rir' : ''}">
-        <span>${nombreSerie} ${s}</span>
-        <input inputmode="decimal" placeholder="kg" data-id="${idEj}-s${s}-peso">
-        <input inputmode="numeric" placeholder="reps" data-id="${idEj}-s${s}-reps">
-        ${rirEnFila(modo, s) ? `<input inputmode="numeric" placeholder="RIR" data-id="${idEj}-s${s}-rir">` : (modo !== 'ultima' ? '<span></span>' : '')}
+      <div class="serie2">
+        <div class="serie2-cab"><span>${nombreSerie} ${s}</span>${rir}</div>
+        <div class="serie2-datos">${ajuste(`${idEj}-s${s}-peso`, 'kg', 'kg', 'decimal')}${ajuste(`${idEj}-s${s}-reps`, 'reps', 'reps', 'numeric')}</div>
       </div>`;
   }
   // Si el ejercicio pide RIR en cada serie, no hace falta la fila de "RIR de la última".
@@ -4943,7 +5020,7 @@ function formularioRegistro(ej, idEj) {
         <span>RIR de la última ${nombreSerie.toLowerCase()} que hiciste</span>
         <input inputmode="numeric" placeholder="RIR" data-id="${idEj}-rir">
       </div>`;
-  const ayuda = `<p class="ayuda-registro">${modo === 'primera-ultima' ? `Anotá el RIR de la 1.ª ${nombreSerie.toLowerCase()} y el de la última. ` : ''}Los kg pasan solos a la ${nombreSerie.toLowerCase()} siguiente; la ${nombreSerie.toLowerCase()} cuenta cuando escribís las reps.</p>`;
+  const ayuda = `<p class="ayuda-registro">${modo === 'primera-ultima' ? `Anotá el RIR de la 1.ª ${nombreSerie.toLowerCase()} y el de la última. ` : ''}Usá − y + o tocá el número para escribir. Los kg pasan solos a la ${nombreSerie.toLowerCase()} siguiente; la ${nombreSerie.toLowerCase()} cuenta cuando ponés las reps y ahí arranca el descanso.</p>`;
   return `
     <div class="registro">
       <div class="registro-titulo">📝 Lo que hiciste</div>
@@ -5207,37 +5284,56 @@ function mostrarDia(indice) {
   // Botón principal: empezar o continuar
   if (sesion) {
     const hechos = Object.keys(sesion.hechos || {}).length;
-    html += `<button class="boton" onclick="mostrarPaso(${indice}, ${sesion.paso || 0})">▶ Continuar sesión · ${hechos} de ${pasos.length} hechos</button>`;
+    html += `<div class="tarjeta avance">${anillo(hechos, pasos.length)}<div><b>${hechos} de ${pasos.length} ejercicios hechos</b><small>Sesión en curso · ${minutosDesde(sesion.inicio)} min</small></div></div>`;
+    html += `<button class="boton" onclick="mostrarPaso(${indice}, ${sesion.paso || 0})">▶ Continuar sesión</button>`;
   } else {
     html += `<button class="boton" onclick="empezarSesion(${indice})">▶ Empezar sesión</button>`;
   }
 
-  // Lista de ejercicios agrupada por bloque (con ✓ en los ya hechos).
-  // Fases (04/12): si el bloque tiene fase, se muestra su título al empezar cada fase,
-  // salvo que el bloque ya se llame igual ("3 · Movilidad general").
-  let faseAnterior = null;
+  // Lista de ejercicios (15/12): agrupada por FASE en secciones que se abren y se cierran.
+  // Si el bloque no tiene fase (semanas 1 y 2), cada bloque es su propia sección.
+  // Con la sesión en curso, las secciones ya completas aparecen cerradas.
+  const grupos = [];
   dia.bloques.forEach((bloque, b) => {
-    const nombreFase = NOMBRE_FASE[bloque.fase];
-    const yaLoDice = nombreFase && bloque.nombre.replace(/^\d+\s*·\s*/, '').toLowerCase() === nombreFase.toLowerCase();
-    if (nombreFase && bloque.fase !== faseAnterior && !yaLoDice) html += `<div class="fase">${nombreFase}</div>`;
-    faseAnterior = bloque.fase;
-    html += `<h2>${bloque.nombre}</h2>`;
-    if (bloque.nota) html += `<p class="nota-bloque">${bloque.nota}</p>`;
-    html += `<div class="tarjeta lista-ejercicios">`;
-    pasos.filter(p => p.b === b).forEach(p => {
-      const k = pasos.indexOf(p);
-      const hecho = sesion && sesion.hechos && sesion.hechos[p.posicion];
-      const dosis = p.bloque.principal ? `${p.ej.series}×${p.ej.reps} · ${p.ej.carga}` : (p.ej.dosis || '');
-      html += `
-        <button class="item-ejercicio${hecho ? ' hecho' : ''}" ${sesion ? `onclick="mostrarPaso(${indice}, ${k})"` : 'disabled'}>
-          <span class="marca">${hecho ? '✓' : k + 1}</span>
-          <span><b>${p.ej.grupo ? p.ej.grupo + ' · ' : ''}${p.ej.nombre}</b><small>${dosis}</small></span>
-        </button>`;
+    const clave = bloque.fase ? 'f:' + bloque.fase : 'b:' + b;
+    const ultimo = grupos[grupos.length - 1];
+    if (ultimo && ultimo.clave === clave) ultimo.bloques.push(b);
+    else grupos.push({ clave, fase: bloque.fase, bloques: [b] });
+  });
+  grupos.forEach(g => {
+    const delGrupo = pasos.filter(p => g.bloques.includes(p.b));
+    const hechosGrupo = sesion ? delGrupo.filter(p => sesion.hechos && sesion.hechos[p.posicion]).length : 0;
+    const completo = sesion && delGrupo.length > 0 && hechosGrupo === delGrupo.length;
+    const titulo = NOMBRE_FASE[g.fase] || dia.bloques[g.bloques[0]].nombre;
+    const cuenta = sesion ? (completo ? '✓ hecho' : `${hechosGrupo}/${delGrupo.length}`) : `${delGrupo.length} ejercicio${delGrupo.length === 1 ? '' : 's'}`;
+    html += `<details class="grupo${completo ? ' completo' : ''}"${completo ? '' : ' open'}>
+      <summary><span class="nombre">${titulo}</span><span class="cuenta">${cuenta}</span><span class="flecha" aria-hidden="true">›</span></summary>
+      <div class="dentro">`;
+    g.bloques.forEach(b => {
+      const bloque = dia.bloques[b];
+      const nombreFase = NOMBRE_FASE[bloque.fase];
+      const yaLoDice = nombreFase && bloque.nombre.replace(/^\d+\s*·\s*/, '').toLowerCase() === nombreFase.toLowerCase();
+      if (g.fase && !yaLoDice) html += `<h2>${bloque.nombre}</h2>`;
+      if (bloque.nota) html += `<p class="nota-bloque">${bloque.nota}</p>`;
+      html += `<div class="tarjeta lista-ejercicios">`;
+      pasos.filter(p => p.b === b).forEach(p => {
+        const k = pasos.indexOf(p);
+        const hecho = sesion && sesion.hechos && sesion.hechos[p.posicion];
+        const dosis = p.bloque.principal ? `${p.ej.series}×${p.ej.reps} · ${p.ej.carga}` : (p.ej.dosis || '');
+        html += `
+          <button class="item-ejercicio${hecho ? ' hecho' : ''}" ${sesion ? `onclick="mostrarPaso(${indice}, ${k})"` : 'disabled'}>
+            <span class="marca">${hecho ? '✓' : k + 1}</span>
+            <span><b>${p.ej.grupo ? p.ej.grupo + ' · ' : ''}${p.ej.nombre}</b><small>${dosis}</small></span>
+          </button>`;
+      });
+      html += `</div>`;
     });
-    html += `</div>`;
+    html += `</div></details>`;
   });
 
-  document.getElementById('contenido').innerHTML = html;
+  const contenido = document.getElementById('contenido');
+  contenido.classList.remove('entra-der', 'entra-izq');
+  contenido.innerHTML = html;
   restaurarBorrador();
   marcarPestana(indice);
   window.scrollTo(0, 0);
@@ -5278,6 +5374,7 @@ function mostrarPaso(indice, k) {
   const juntos = grupoDePantalla(pasos, k);   // [k] o, en una superserie, [k, k+1…]
   k = juntos[0];
   const ultimo = juntos[juntos.length - 1];
+  const pantallaAnterior = pantalla;
   pantalla = { tipo: 'paso', indice, paso: k, pasos: juntos };
   sesion.paso = k;
   guardarLocal('sesiones-abiertas', sesionesAbiertas);
@@ -5311,9 +5408,17 @@ function mostrarPaso(indice, k) {
       <button class="boton${hecho ? ' ya-hecho' : ''}" onclick="marcarHecho(${indice}, ${k})">${hecho ? '✓ Hecho · siguiente' : '✓ Hecho'}</button>
     </div>
     <button class="link centrado" onclick="mostrarPaso(${indice}, ${ultimo + 1})">${ultimo === pasos.length - 1 ? 'Ir al cierre →' : 'Saltear por ahora →'}</button>
-    ${hecho ? `<button class="link centrado" onclick="desmarcarHecho(${indice}, ${k})">Desmarcar</button>` : ''}`;
+    ${hecho ? `<button class="link centrado" onclick="desmarcarHecho(${indice}, ${k})">Desmarcar</button>` : ''}
+    <p class="pista-deslizar">Deslizá a los costados para cambiar de ejercicio</p>`;
 
-  document.getElementById('contenido').innerHTML = html;
+  const contenido = document.getElementById('contenido');
+  contenido.innerHTML = html;
+  // Animación corta según hacia dónde se movió (15/12)
+  contenido.classList.remove('entra-der', 'entra-izq');
+  if (pantallaAnterior.tipo === 'paso' && pantallaAnterior.indice === indice && pantallaAnterior.paso !== k) {
+    void contenido.offsetWidth;
+    contenido.classList.add(k > pantallaAnterior.paso ? 'entra-der' : 'entra-izq');
+  }
   restaurarBorrador();
   // En el principal, los detalles de técnica se abren solos: es lo que más se consulta
   marcarPestana(indice);
@@ -5335,6 +5440,7 @@ function marcarHecho(indice, k) {
     });
   });
   guardarLocal('sesiones-abiertas', sesionesAbiertas);
+  avisoCorto(`✓ ${juntos.map(j => pasos[j].ej.nombre).join(' + ')}`);
   mostrarPaso(indice, juntos[juntos.length - 1] + 1);
 }
 
@@ -5811,6 +5917,147 @@ function mostrarBiblioteca() {
   document.getElementById('contenido').innerHTML = html;
   const campo = document.getElementById('filtro-biblio');
   campo.focus(); campo.setSelectionRange(filtro.length, filtro.length);
+}
+
+/* =========================================================
+   INTERACCIONES (15/12/2026)
+   - Botones − / + en kg (±2,5) y reps (±1).
+   - Cronómetro de descanso: arranca solo al poner las reps de una serie.
+   - Deslizar a los costados para cambiar de ejercicio.
+   - Anillo de progreso y aviso corto al marcar "Hecho".
+   ========================================================= */
+const primerNumero = t => { const m = String(t || '').replace(',', '.').match(/\d+(\.\d+)?/); return m ? parseFloat(m[0]) : null; };
+const conComa = n => String(Math.round(n * 100) / 100).replace('.', ',');
+
+// − / +: si el campo está vacío, el primer toque pone un punto de partida razonable:
+// en kg, los de la serie anterior o la carga pautada; en reps, el mínimo pautado.
+document.addEventListener('click', e => {
+  const boton = e.target.closest('[data-ajuste]');
+  if (!boton) return;
+  const id = boton.dataset.para;
+  const campo = document.querySelector(`[data-id="${id}"]`);
+  if (!campo) return;
+  const esKg = boton.dataset.ajuste === 'kg';
+  const paso = esKg ? 2.5 : 1;
+  const actual = numero(campo.value);
+  let nuevo;
+  if (actual === null) {
+    const m = id.match(/^(.*)-s(\d+)-(peso|reps)$/);
+    const p = m && pantalla.tipo === 'paso' ? pasosDelDia(pantalla.indice).find(q => q.idEj === m[1]) : null;
+    const anterior = m && parseInt(m[2]) > 1 ? numero(valor(`${m[1]}-s${parseInt(m[2]) - 1}-${m[3]}`)) : null;
+    nuevo = esKg ? (anterior ?? primerNumero(p && p.ej.carga) ?? 0) : (primerNumero(p && p.ej.reps) ?? anterior ?? 1);
+  } else {
+    nuevo = Math.max(0, actual + paso * parseInt(boton.dataset.delta));
+  }
+  campo.value = esKg ? conComa(nuevo) : String(Math.round(nuevo));
+  campo.dispatchEvent(new Event('input', { bubbles: true }));   // guarda y pasa los kg igual que al escribir
+  if (!esKg) iniciarDescanso(id);
+});
+
+// Al escribir las reps a mano, el descanso arranca cuando sale del campo
+document.addEventListener('change', e => {
+  const id = e.target.dataset && e.target.dataset.id;
+  if (id && /-s\d+-reps$/.test(id) && e.target.value) iniciarDescanso(id);
+});
+
+// "90 s", "2-3 min", "2:30-3'", "60-75 s al terminar el par" → segundos (el mínimo del rango).
+// "Sin descanso → A2", "Sin pausa", "—" → sin cronómetro.
+function segundosDeDescanso(texto) {
+  const t = String(texto || '').toLowerCase();
+  if (!t || /sin (descanso|pausa)/.test(t) || t.trim() === '—') return null;
+  const mmss = t.match(/(\d+):(\d{2})/);
+  if (mmss) return parseInt(mmss[1]) * 60 + parseInt(mmss[2]);
+  const n = primerNumero(t);
+  if (n === null) return null;
+  return Math.round(/\d\s*min\b|\d\s*'/.test(t) ? n * 60 : n);   // "min" suelto: "terminar" no cuenta
+}
+
+let descanso = null;   // { fin (ms), texto }
+let audio = null;
+function iniciarDescanso(idCampo) {
+  if (pantalla.tipo !== 'paso') return;
+  const m = idCampo.match(/^(.*)-s(\d+)-reps$/);
+  if (!m) return;
+  const p = pasosDelDia(pantalla.indice).find(q => q.idEj === m[1]);
+  if (!p || !p.bloque.principal) return;
+  const seg = segundosDeDescanso(p.ej.descanso);
+  if (!seg) { cerrarDescanso(); return; }
+  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+  descanso = { fin: Date.now() + seg * 1000, texto: `Descanso · ${p.ej.descanso}`, aviso: false };
+  document.body.classList.add('con-descanso');
+  document.getElementById('descanso').hidden = false;
+  tictac();
+}
+function sumarDescanso(seg) { if (descanso) { descanso.fin = Math.max(descanso.fin, Date.now()) + seg * 1000; descanso.aviso = false; tictac(); } }
+function cerrarDescanso() {
+  descanso = null;
+  document.getElementById('descanso').hidden = true;
+  document.getElementById('descanso').classList.remove('listo');
+  document.body.classList.remove('con-descanso');
+}
+function pitido() {
+  try {
+    if (!audio) return;
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = 880; g.gain.value = 0.15;
+    o.connect(g); g.connect(audio.destination);
+    o.start(); o.stop(audio.currentTime + 0.25);
+  } catch (e) {}
+}
+function tictac() {
+  if (!descanso) return;
+  const resta = Math.round((descanso.fin - Date.now()) / 1000);
+  const caja = document.getElementById('descanso');
+  const listo = resta <= 0;
+  caja.classList.toggle('listo', listo);
+  document.getElementById('descanso-texto').textContent = listo ? '¡Listo! A la siguiente serie' : descanso.texto;
+  const abs = Math.abs(resta);
+  document.getElementById('descanso-tiempo').textContent = `${listo && abs ? '+' : ''}${Math.floor(abs / 60)}:${String(abs % 60).padStart(2, '0')}`;
+  if (listo && !descanso.aviso) {
+    descanso.aviso = true;
+    try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
+    pitido();
+  }
+}
+setInterval(tictac, 500);
+
+// Deslizar entre ejercicios: a la izquierda = siguiente (sin marcarlo), a la derecha = anterior.
+// No cuenta si empieza sobre un campo para escribir.
+let toque = null;
+document.addEventListener('touchstart', e => {
+  if (pantalla.tipo !== 'paso' || e.touches.length !== 1 || e.target.closest('input, textarea, select, .ajuste')) { toque = null; return; }
+  toque = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+}, { passive: true });
+document.addEventListener('touchend', e => {
+  if (!toque || pantalla.tipo !== 'paso') return;
+  const dx = e.changedTouches[0].clientX - toque.x, dy = e.changedTouches[0].clientY - toque.y;
+  const rapido = Date.now() - toque.t < 700;
+  toque = null;
+  if (!rapido || Math.abs(dx) < 70 || Math.abs(dx) < 2 * Math.abs(dy)) return;
+  const juntos = pantalla.pasos || [pantalla.paso];
+  if (dx < 0) mostrarPaso(pantalla.indice, juntos[juntos.length - 1] + 1);
+  else if (pantalla.paso > 0) mostrarPaso(pantalla.indice, pantalla.paso - 1);
+}, { passive: true });
+
+// Anillo de progreso (SVG)
+function anillo(hechos, total, tam = 64) {
+  const r = 26, c = 2 * Math.PI * r, frac = total ? hechos / total : 0;
+  return `<svg class="anillo" width="${tam}" height="${tam}" viewBox="0 0 64 64" role="img" aria-label="${hechos} de ${total} hechos">
+    <circle class="fondo-anillo" cx="32" cy="32" r="${r}"/>
+    <circle class="lleno" cx="32" cy="32" r="${r}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - frac)).toFixed(1)}" transform="rotate(-90 32 32)"/>
+    <text x="32" y="37" text-anchor="middle">${Math.round(frac * 100)}%</text>
+  </svg>`;
+}
+
+// Aviso corto arriba ("✓ Sentadilla con barra"), un segundo y medio
+let avisoTimer = null;
+function avisoCorto(texto) {
+  const a = document.getElementById('aviso-flotante');
+  if (!a) return;
+  a.textContent = texto;
+  a.classList.add('visible');
+  clearTimeout(avisoTimer);
+  avisoTimer = setTimeout(() => a.classList.remove('visible'), 1500);
 }
 
 // Cambiar de etapa: actualiza la cabecera y las pestañas y abre el día que toca
