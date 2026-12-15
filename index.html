@@ -81,12 +81,14 @@
   .reglas p { margin: 0 0 4px; font-size: 14px; }
 
   /* Etapa 6: selector de etapa, ejercicio nuevo, secciones de la descripción y recuadro de cierre */
-  /* Selector (15/12): lista de bloques; al tocar uno se despliegan sus semanas */
+  /* Selector (15/12): lista de bloques; al tocar uno quedan solo sus semanas */
   .selector-etapa { margin-top: 10px; display: grid; gap: 6px; max-width: 420px; }
   .selector-etapa[hidden] { display: none; }
   .selector-etapa button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid rgba(255,255,255,.5); background: transparent; color: white; }
   .selector-etapa .bloque { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 8px 12px; font-size: 15px; text-align: left; }
   .selector-etapa .bloque.activa { background: rgba(255,255,255,.95); color: var(--acento); border-color: white; font-weight: 600; }
+  .selector-etapa .volver { justify-self: start; min-height: 44px; padding: 6px 0; border: 0; font-size: 14px; }
+  .selector-etapa .titulo-bloque { font-size: 16px; font-weight: 600; }
   .selector-etapa .semanas { display: flex; gap: 6px; flex-wrap: wrap; padding: 2px 0 6px; }
   .selector-etapa .semanas button { min-height: 44px; padding: 6px 12px; font-size: 14px; }
   .selector-etapa .semanas button.activa { background: white; color: var(--acento); border-color: white; font-weight: 600; }
@@ -189,7 +191,7 @@
 <nav class="tabs" id="tabs"></nav>
 <main id="contenido"></main>
 <!-- Número de versión: cambia en cada subida. Sirve para saber si el navegador muestra la última (caché). -->
-<footer class="version">v. 15/12 · 23:25</footer>
+<footer class="version">v. 15/12 · 23:35</footer>
 
 <script>
 /* =========================================================
@@ -5772,7 +5774,6 @@ function rutinaQueToca() {
 function elegirEtapa(clave) {
   RUTINA = RUTINAS.find(r => claveRutina(r) === clave) || RUTINAS[0];
   document.getElementById('etapa-subtitulo').textContent = RUTINA.fechas;
-  bloqueAbierto = null;
   armarSelector();
   document.getElementById('tabs').innerHTML = RUTINA.dias
     .map((d, i) => `<button class="tab" onclick="mostrarDia(${i})">${d.nombre.split(' · ')[0]}</button>`)
@@ -5789,27 +5790,33 @@ function diaQueToca() {
   return deHoy >= 0 ? deHoy : 0;
 }
 
-// SELECTOR (15/12): se ven solo los bloques (etapas). Al tocar uno se despliegan sus semanas
-// y al elegir una semana se vuelven a cerrar. Un bloque de una sola semana se abre directo.
-// La app sigue abriendo sola el bloque y la semana que tocan por fecha.
-let bloqueAbierto = null;   // id del bloque con las semanas a la vista
+// SELECTOR (15/12): primero se ven solo los bloques (etapas). Al tocar uno se entra en él:
+// quedan a la vista solo sus semanas, y "‹ Etapas" vuelve a la lista de bloques.
+// Un bloque de una sola semana se abre directo. La app abre sola lo que toca por fecha.
+let bloqueAbierto = null;   // id del bloque en el que entró (null = lista de bloques)
 const semanasDe = id => RUTINAS.filter(r => r.id === id).sort((a, b) => (a.semana || 1) - (b.semana || 1));
 
 function armarSelector() {
+  const caja = document.getElementById('selector-etapa');
+  if (bloqueAbierto) {
+    const semanas = semanasDe(bloqueAbierto);
+    caja.innerHTML = `
+      <button type="button" class="volver" onclick="tocarBloque(null)">‹ Etapas</button>
+      <div class="titulo-bloque">${semanas[0].etapa}</div>
+      <div class="semanas">${semanas.map(r => `<button type="button" class="${r === RUTINA ? 'activa' : ''}" onclick="elegirEtapa('${claveRutina(r)}')">Semana ${r.semana || 1}</button>`).join('')}</div>`;
+    return;
+  }
   const ids = [...new Set(RUTINAS.map(r => r.id))];
-  document.getElementById('selector-etapa').innerHTML = ids.map(id => {
+  caja.innerHTML = ids.map(id => {
     const semanas = semanasDe(id);
-    const varias = semanas.length > 1;
-    const abierto = varias && id === bloqueAbierto;
-    return `<button type="button" class="bloque${id === RUTINA.id ? ' activa' : ''}"${varias ? ` aria-expanded="${abierto}"` : ''} onclick="tocarBloque('${id}')"><span>${semanas[0].etapa}</span>${varias ? `<span aria-hidden="true">${abierto ? '▴' : '▾'}</span>` : ''}</button>${abierto ? `
-      <div class="semanas">${semanas.map(r => `<button type="button" class="${r === RUTINA ? 'activa' : ''}" onclick="elegirEtapa('${claveRutina(r)}')">Semana ${r.semana || 1}</button>`).join('')}</div>` : ''}`;
+    return `<button type="button" class="bloque${id === RUTINA.id ? ' activa' : ''}" onclick="tocarBloque('${id}')"><span>${semanas[0].etapa}</span>${semanas.length > 1 ? '<span aria-hidden="true">›</span>' : ''}</button>`;
   }).join('');
 }
 
 function tocarBloque(id) {
-  const semanas = semanasDe(id);
+  const semanas = id ? semanasDe(id) : [];
   if (semanas.length === 1) return elegirEtapa(claveRutina(semanas[0]));
-  bloqueAbierto = bloqueAbierto === id ? null : id;
+  bloqueAbierto = id;
   armarSelector();
 }
 
