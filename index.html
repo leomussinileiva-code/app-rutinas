@@ -81,7 +81,15 @@
   .reglas p { margin: 0 0 4px; font-size: 14px; }
 
   /* Etapa 6: selector de etapa, ejercicio nuevo, secciones de la descripción y recuadro de cierre */
-  .selector-etapa { margin-top: 10px; width: auto; max-width: 100%; font-size: 15px; padding: 6px 8px; background: rgba(255,255,255,.95); border: 0; }
+  /* Selector (15/12): lista de bloques; al tocar uno se despliegan sus semanas */
+  .selector-etapa { margin-top: 10px; display: grid; gap: 6px; max-width: 420px; }
+  .selector-etapa[hidden] { display: none; }
+  .selector-etapa button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid rgba(255,255,255,.5); background: transparent; color: white; }
+  .selector-etapa .bloque { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 8px 12px; font-size: 15px; text-align: left; }
+  .selector-etapa .bloque.activa { background: rgba(255,255,255,.95); color: var(--acento); border-color: white; font-weight: 600; }
+  .selector-etapa .semanas { display: flex; gap: 6px; flex-wrap: wrap; padding: 2px 0 6px; }
+  .selector-etapa .semanas button { min-height: 44px; padding: 6px 12px; font-size: 14px; }
+  .selector-etapa .semanas button.activa { background: white; color: var(--acento); border-color: white; font-weight: 600; }
   .etiqueta.nuevo { background: #b54708; }
   .seccion-titulo { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--acento); margin: 10px 0 2px; }
   .cierre { background: var(--acento-claro); border-color: #c9e0d1; font-size: 14px; }
@@ -176,12 +184,12 @@
   </div>
   <h1 id="cliente"></h1>
   <small id="estado-guardado" class="estado"></small>
-  <select id="selector-etapa" class="selector-etapa" onchange="elegirEtapa(this.value)" aria-label="Elegir etapa"></select>
+  <div id="selector-etapa" class="selector-etapa" role="group" aria-label="Elegir bloque y semana"></div>
 </header>
 <nav class="tabs" id="tabs"></nav>
 <main id="contenido"></main>
 <!-- Número de versión: cambia en cada subida. Sirve para saber si el navegador muestra la última (caché). -->
-<footer class="version">v. 15/12 · 23:15</footer>
+<footer class="version">v. 15/12 · 23:25</footer>
 
 <script>
 /* =========================================================
@@ -5764,7 +5772,8 @@ function rutinaQueToca() {
 function elegirEtapa(clave) {
   RUTINA = RUTINAS.find(r => claveRutina(r) === clave) || RUTINAS[0];
   document.getElementById('etapa-subtitulo').textContent = RUTINA.fechas;
-  document.getElementById('selector-etapa').value = claveRutina(RUTINA);
+  bloqueAbierto = null;
+  armarSelector();
   document.getElementById('tabs').innerHTML = RUTINA.dias
     .map((d, i) => `<button class="tab" onclick="mostrarDia(${i})">${d.nombre.split(' · ')[0]}</button>`)
     .join('');
@@ -5780,11 +5789,34 @@ function diaQueToca() {
   return deHoy >= 0 ? deHoy : 0;
 }
 
+// SELECTOR (15/12): se ven solo los bloques (etapas). Al tocar uno se despliegan sus semanas
+// y al elegir una semana se vuelven a cerrar. Un bloque de una sola semana se abre directo.
+// La app sigue abriendo sola el bloque y la semana que tocan por fecha.
+let bloqueAbierto = null;   // id del bloque con las semanas a la vista
+const semanasDe = id => RUTINAS.filter(r => r.id === id).sort((a, b) => (a.semana || 1) - (b.semana || 1));
+
+function armarSelector() {
+  const ids = [...new Set(RUTINAS.map(r => r.id))];
+  document.getElementById('selector-etapa').innerHTML = ids.map(id => {
+    const semanas = semanasDe(id);
+    const varias = semanas.length > 1;
+    const abierto = varias && id === bloqueAbierto;
+    return `<button type="button" class="bloque${id === RUTINA.id ? ' activa' : ''}"${varias ? ` aria-expanded="${abierto}"` : ''} onclick="tocarBloque('${id}')"><span>${semanas[0].etapa}</span>${varias ? `<span aria-hidden="true">${abierto ? '▴' : '▾'}</span>` : ''}</button>${abierto ? `
+      <div class="semanas">${semanas.map(r => `<button type="button" class="${r === RUTINA ? 'activa' : ''}" onclick="elegirEtapa('${claveRutina(r)}')">Semana ${r.semana || 1}</button>`).join('')}</div>` : ''}`;
+  }).join('');
+}
+
+function tocarBloque(id) {
+  const semanas = semanasDe(id);
+  if (semanas.length === 1) return elegirEtapa(claveRutina(semanas[0]));
+  bloqueAbierto = bloqueAbierto === id ? null : id;
+  armarSelector();
+}
+
 // Arranque: nombre del cliente, opciones del selector y, si no hay sesión iniciada, el login
 (async function arrancar() {
   document.getElementById('cliente').textContent = CLIENTE;
-  document.getElementById('selector-etapa').innerHTML = RUTINAS
-    .map(r => `<option value="${claveRutina(r)}">${nombreRutina(r)}</option>`).join('');
+  armarSelector();
   limpiarSesionesViejas();
   // Una sola vez al pasar a esta versión: la página vieja nunca borraba lo anotado, así que
   // se descarta todo lo que no sea de una sesión en curso (lo de antes ya llegó por WhatsApp).
