@@ -253,7 +253,7 @@
 <nav class="tabs" id="tabs"></nav>
 <main id="contenido"></main>
 <!-- Número de versión: cambia en cada subida. Sirve para saber si el navegador muestra la última (caché). -->
-<footer class="version">v. 15/12 · 23:35 · prueba</footer>
+<footer class="version">v. 15/12 · 23:45 · prueba</footer>
 <!-- Cronómetro de descanso (15/12): aparece solo al anotar las reps de una serie -->
 <div id="descanso" hidden role="status" aria-live="polite">
   <div class="in">
@@ -6240,7 +6240,7 @@ function diaQueToca() {
 
 // SELECTOR (15/12): primero se ven solo los bloques (etapas). Al tocar uno se entra en él:
 // quedan a la vista solo sus semanas, y "‹ Etapas" vuelve a la lista de bloques.
-// Un bloque de una sola semana se abre directo. La app abre sola lo que toca por fecha.
+// Si el bloque tiene una sola semana, se ven directamente sus días. La app abre sola lo que toca por fecha.
 let bloqueAbierto = null;   // id del bloque en el que entró (null = lista de bloques)
 const semanasDe = id => RUTINAS.filter(r => r.id === id).sort((a, b) => (a.semana || 1) - (b.semana || 1));
 
@@ -6251,21 +6251,26 @@ function armarSelector() {
     caja.innerHTML = `
       <button type="button" class="volver" onclick="tocarBloque(null)">‹ Etapas</button>
       <div class="titulo-bloque">${semanas[0].etapa}</div>
-      <div class="semanas">${semanas.map(r => `<button type="button" class="${r === RUTINA ? 'activa' : ''}" onclick="elegirEtapa('${claveRutina(r)}')">Semana ${r.semana || 1}</button>`).join('')}</div>`;
+      ${semanas.length < 2 ? '' : `<div class="semanas">${semanas.map(r => `<button type="button" class="${r === RUTINA ? 'activa' : ''}" onclick="elegirEtapa('${claveRutina(r)}')">Semana ${r.semana || 1}</button>`).join('')}</div>`}`;
     return;
   }
   const ids = [...new Set(RUTINAS.map(r => r.id))];
   caja.innerHTML = ids.map(id => {
     const semanas = semanasDe(id);
-    return `<button type="button" class="bloque${id === RUTINA.id ? ' activa' : ''}" onclick="tocarBloque('${id}')"><span>${semanas[0].etapa}</span>${semanas.length > 1 ? '<span aria-hidden="true">›</span>' : ''}</button>`;
+    return `<button type="button" class="bloque${id === RUTINA.id ? ' activa' : ''}" onclick="tocarBloque('${id}')"><span>${semanas[0].etapa}</span><span aria-hidden="true">›</span></button>`;
   }).join('');
 }
 
+// Entrar en un bloque. Si se estaba mirando otro, abre la semana con una sesión en curso;
+// si no, la que va por fecha (la última cuyo "desde" ya llegó); si no, la última del bloque.
 function tocarBloque(id) {
-  const semanas = id ? semanasDe(id) : [];
-  if (semanas.length === 1) return elegirEtapa(claveRutina(semanas[0]));
   bloqueAbierto = id;
-  armarSelector();
+  if (!id || RUTINA.id === id) return armarSelector();
+  const semanas = semanasDe(id);
+  const hoy = fechaLocal();
+  const enCurso = semanas.find(r => Object.keys(sesionesAbiertas).some(c => c.startsWith(claveRutina(r) + '-d')));
+  const vigente = semanas.filter(r => r.desde && r.desde <= hoy).pop();
+  elegirEtapa(claveRutina(enCurso || vigente || semanas[semanas.length - 1]));
 }
 
 // Arranque: nombre del cliente, opciones del selector y, si no hay sesión iniciada, el login
