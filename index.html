@@ -253,7 +253,7 @@
 <nav class="tabs" id="tabs"></nav>
 <main id="contenido"></main>
 <!-- Número de versión: cambia en cada subida. Sirve para saber si el navegador muestra la última (caché). -->
-<footer class="version">v. 17/12 · 08:30</footer>
+<footer class="version">v. 17/12 · 12:00</footer>
 <!-- Cronómetro de descanso (15/12): aparece solo al anotar las reps de una serie -->
 <div id="descanso" hidden role="status" aria-live="polite">
   <div class="in">
@@ -4731,7 +4731,8 @@ const ADAPTACION = {
 
 /* ---------------------------------------------------------
    Etapa 6 · SEMANA 4 (desde el 14/12/2026)
-   Cargado: martes 15/12. Mismo calentamiento y estiramientos que la semana 3.
+   Cargados: martes 15/12, jueves 17/12 (trap bar 105 kg, RIR 3) y viernes 18/12 (corrida).
+   Martes: mismo calentamiento y estiramientos que la semana 3.
    Banca 4×6 con 65 kg (sin opción a 70), paralelas al segundo lugar (3×10), inclinado 4×10;
    entran cruce de poleas y tríceps por encima de la cabeza (salen aperturas y press francés);
    última serie del tríceps en polea con bajada de peso (35 → 25 kg).
@@ -4739,6 +4740,7 @@ const ADAPTACION = {
    por el lugar que ocupa el día.
    --------------------------------------------------------- */
 const MARTES_S3 = ETAPA6_S3.dias.find(d => d.nombre.startsWith("Martes"));
+const JUEVES_S2 = ETAPA6_S2.dias.find(d => d.nombre.startsWith("Jueves"));
 const CORRIDA_S3 = ETAPA6_S3.dias.find(d => d.nombre.startsWith("Jueves"));
 // Lo que cambia en la corrida del viernes 18/12 respecto de la semana 3
 const CAMBIOS_CORRIDA_S4 = {
@@ -4877,6 +4879,105 @@ const ETAPA6_S4 = {
           ]
         },
         MARTES_S3.bloques[2]    // 3 · Estiramientos: iguales a la semana 3
+      ]
+    },
+    // ---------------- JUEVES ----------------
+    // Misma estructura que el jueves de la semana 2. La carrera pasa al viernes 18/12.
+    {
+      nombre: "Jueves · Trap bar, espalda y bíceps",
+      preguntaCierre: "¿Qué te costó más?",
+      duracion: "~65 min",
+      reglas: [
+        "<b>RIR</b> = cuántas reps más te salían con buena técnica al terminar la serie. El RIR pautado es el mínimo: ninguna serie baja de ese número. <b>Anotá el RIR de la primera serie y el de la última.</b>",
+        "<b>Complementarios:</b> si pasás del máximo del rango, subí el peso en la serie siguiente. Si no llegás al mínimo, bajá. Si cambiás el peso, cambialo también en la app.",
+        "Una rep cuenta solo si sale con la misma técnica que las primeras.",
+        "Los kg que anotás pasan solos a la serie siguiente. Cada serie cuenta cuando escribís las reps.",
+        "Descansos con cronómetro. Al final, tocá «Terminar sesión».",
+        "Si aparece dolor lumbar o en una articulación (no cansancio muscular), parás el ejercicio, lo anotás y lo revisamos."
+      ],
+      info: [siVasJusto([
+        "Primero: Curl con barra EZ + curl inclinado: 2 rondas en lugar de 3.",
+        "Después: Remo en polea baja · barra ancha, codos abiertos: 2 series en lugar de 3."
+      ])],
+      preguntas: [MOLESTIA_LUMBAR],
+      bloques: [
+        comoSemana1(3, 0, {
+          bloque: { fase: "entrada_en_calor", nota: "Circuito continuo, sin pausas." },
+          "bici": { nota: "De suave a moderado." },
+          "gato-vaca": { nota: "Rango medio, suave: redondeá la espalda llevando el ombligo hacia arriba y después hundila, sin llegar a los extremos." },
+          "copenhagen-plank": { nota: "Palanca corta: rodilla apoyada en el banco." },
+          "activacion-dorsal-banda": { nota: "«Guardá las axilas». Banda en el poste a la altura de la cabeza, brazos estirados: bajala hasta los muslos sin doblar los codos." }
+        }),
+        {
+          nombre: "2 · Fuerza",
+          fase: "principal",
+          principal: true,
+          ejercicios: [
+            {
+              id: "peso-muerto-trap-bar",
+              destacado: true,
+              series: "4",
+              reps: "6",
+              carga: "105 kg en la 1.ª serie (con la barra)",
+              rir: "3",
+              descanso: "2-3 min (máx. 3)",
+              previo: "Aproximaciones (no se anotan): 60 kg × 6 · 80 kg × 3 · 95 kg × 1. Si ya se sienten pesadas, arrancá con 100 kg. <br><b>Después de la 1.ª serie</b> (¿cuántas te sobraban?): 5 o más → 110 kg · 3 o 4 → 105 kg · 2 o menos → 100 kg. <br>Para subir: sin molestia lumbar y con la técnica de siempre. <br><b>Si tenés molestia lumbar, cortá y avisá.</b> <br>Anotá el <b>peso total, con la barra incluida</b>. Si no sabés cuánto pesa la barra, anotá solo los discos y marcalo abajo.",
+              indicaciones: JUEVES_S2.bloques[1].ejercicios[0].indicaciones,
+              anotar: JUEVES_S2.bloques[1].ejercicios[0].anotar
+            },
+            {
+              id: "jalon-pecho",
+              series: "4",
+              reps: "8-10",
+              carga: "50 kg",
+              rir: "2",
+              descanso: "90 s",
+              previo: "Si una serie te sale con RIR 1 o menos, hacé la siguiente con 45 kg.",
+              indicaciones: [...JUEVES_S2.bloques[2].ejercicios[0].indicaciones, "Sin balancearte."]
+            },
+            {
+              id: "remo-pecho-apoyado-mancuernas",
+              series: "3",
+              reps: "8-12",
+              carga: "20 kg c/u",
+              rir: "2",
+              descanso: "90 s",
+              previo: "Carga nueva: es esperable que salgan 8-10.",
+              indicaciones: ETAPA6.dias[3].bloques[2].ejercicios[1].indicaciones
+            },
+            {
+              id: "remo-polea-baja-barra-ancha",
+              series: "3",
+              reps: "10-15",
+              carga: "50 kg",
+              rir: "2",
+              descanso: "90 s",
+              indicaciones: ["Espalda larga.", ...ETAPA6.dias[3].bloques[2].ejercicios[2].indicaciones]
+            },
+            {
+              id: "curl-barra-ez",
+              grupo: "A1",
+              series: "3",
+              reps: "8-12",
+              carga: "25 kg",
+              rir: "2",
+              descanso: "Sin descanso → A2",
+              previo: "Superserie: hacés A1 y pasás directo a A2, sin descanso; descansás 90 s después de A2.",
+              indicaciones: ETAPA6.dias[3].bloques[3].ejercicios[0].indicaciones
+            },
+            {
+              id: "curl-inclinado-mancuernas",
+              grupo: "A2",
+              series: "3",
+              reps: "10-12",
+              carga: "10 kg c/u",
+              rir: "1-2",
+              descanso: "90 s al terminar el par",
+              indicaciones: [...ETAPA6.dias[3].bloques[3].ejercicios[1].indicaciones, "Bajá lento."]
+            }
+          ]
+        },
+        { ...comoSemana1(3, 4), nombre: "3 · Estiramientos", fase: "estiramientos" }
       ]
     },
     // ---------------- VIERNES (18/12) ----------------
