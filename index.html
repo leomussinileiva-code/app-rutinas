@@ -253,7 +253,7 @@
 <nav class="tabs" id="tabs"></nav>
 <main id="contenido"></main>
 <!-- Número de versión: cambia en cada subida. Sirve para saber si el navegador muestra la última (caché). -->
-<footer class="version">v. 15/12 · 23:55</footer>
+<footer class="version">v. 17/12 · 08:30</footer>
 <!-- Cronómetro de descanso (15/12): aparece solo al anotar las reps de una serie -->
 <div id="descanso" hidden role="status" aria-live="polite">
   <div class="in">
@@ -4739,6 +4739,25 @@ const ADAPTACION = {
    por el lugar que ocupa el día.
    --------------------------------------------------------- */
 const MARTES_S3 = ETAPA6_S3.dias.find(d => d.nombre.startsWith("Martes"));
+const CORRIDA_S3 = ETAPA6_S3.dias.find(d => d.nombre.startsWith("Jueves"));
+// Lo que cambia en la corrida del viernes 18/12 respecto de la semana 3
+const CAMBIOS_CORRIDA_S4 = {
+  "salto-patinador-diagonal": {
+    nota: "<b>Si el pasto está mojado o resbala, no lo hagas.</b> Saltos encadenados en zigzag. Si una caída hace ruido, la rodilla se te va hacia adentro o tenés que apoyar el otro pie para no perder el equilibrio: hacé el resto frenando 2 s quieto en cada caída, y anotalo."
+  },
+  "piques-progresivos": {
+    nota: "En llano, de suave a rápido. <b>Si sentís tirante la parte de atrás del muslo, cortá acá y no hagas las pasadas.</b>"
+  },
+  "pasadas": {
+    dosis: "5 repeticiones · 70-80 % · bajada caminando + ≈ 90 s",
+    nota: "<b>Si llegás con las piernas pesadas o el pasto está mojado, no las hagas.</b> <br>A · en cuesta (la preferida): 40-50 m. B · en llano, si no encontrás subida: 30-40 m. <br>Rápido y suelto, como para ir a buscar una pelota: <b>no a fondo, tampoco la última.</b> Cronometrá cada una entre las mismas dos marcas: tienen que salir parecidas (±1 s). Si una sale claramente más lenta, terminás ahí. Si una sale mucho más rápida, en la siguiente volvé al ritmo de antes.",
+    anotar: [
+      { etiqueta: "¿Dónde las hiciste?", opciones: ["A · Cuesta", "B · Llano", "C · No las hice"] },
+      { etiqueta: "Si no las hiciste: ¿por qué?", placeholder: "ej.: pasto mojado" },
+      ...[1, 2, 3, 4, 5].map(n => ({ etiqueta: `Pasada ${n}`, placeholder: "segundos" }))
+    ]
+  }
+};
 
 const ETAPA6_S4 = {
   id: "etapa6-fin-de-anio",
@@ -4859,6 +4878,33 @@ const ETAPA6_S4 = {
         },
         MARTES_S3.bloques[2]    // 3 · Estiramientos: iguales a la semana 3
       ]
+    },
+    // ---------------- VIERNES (18/12) ----------------
+    // La corrida de la semana 3, que no se hizo. Mismos bloques; cambian: pasadas 5 (eran 6),
+    // cuándo no hacerlas y qué hacer con el pasto mojado. La molestia del día siguiente va en
+    // el «antes» de la próxima sesión: al terminar esta todavía no se sabe.
+    {
+      ...CORRIDA_S3,
+      nombre: "Viernes · Carrera + pliometría",
+      reglas: [
+        "Dejá unas 24 h desde la sesión de ayer: si entrenaste a la noche, corré a la tarde o a la noche.",
+        "Todo se mide por tiempo, no por velocidad.",
+        "Anotá cada ejercicio en la app apenas lo terminás. Al final, tocá «Terminar sesión»."
+      ],
+      info: [
+        {
+          titulo: "🌧 Si el pasto está mojado o resbala",
+          items: [
+            "Hacé el ABC en un sendero firme y parejo.",
+            "No hagas el salto de patinador ni las pasadas."
+          ]
+        },
+        ...CORRIDA_S3.info
+      ],
+      bloques: CORRIDA_S3.bloques.map(b => ({
+        ...b,
+        ejercicios: b.ejercicios.map(e => ({ ...e, ...(CAMBIOS_CORRIDA_S4[e.id] || {}) }))
+      }))
     }
   ]
 };
