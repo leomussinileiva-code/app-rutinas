@@ -253,7 +253,7 @@
 <nav class="tabs" id="tabs"></nav>
 <main id="contenido"></main>
 <!-- Número de versión: cambia en cada subida. Sirve para saber si el navegador muestra la última (caché). -->
-<footer class="version">v. 17/12 · 12:00 · prueba</footer>
+<footer class="version">v. 21/12 · 08:45 · prueba</footer>
 <!-- Cronómetro de descanso (15/12): aparece solo al anotar las reps de una serie -->
 <div id="descanso" hidden role="status" aria-live="polite">
   <div class="in">
@@ -5010,8 +5010,158 @@ const ETAPA6_S4 = {
   ]
 };
 
+/* ---------------------------------------------------------
+   ETAPA 6 · SEMANA 5 (desde el 21/12/2026)
+   Lunes: mismos ejercicios que el lunes de la semana 3, con menos volumen. Cambian: pliometría
+   (2×10 y 4×3), sentadilla 4×5 con intención de subir rápido y regla nueva, búlgara 3 series,
+   rumano con regla después de cada serie (RIR en las 3), y extensión + curl a 2 vueltas sin fallo.
+   La tarjeta del video va en `reglas` del bloque de fuerza: se ve arriba de la sentadilla.
+   Si se suman días, van al final de la lista (lo que está a medio anotar se guarda por el
+   lugar que ocupa el día).
+   --------------------------------------------------------- */
+const LUNES_S3 = ETAPA6_S3.dias.find(d => d.nombre.startsWith("Lunes"));
+// Bloque del lunes de la semana 3 con cambios por ejercicio y sin la etiqueta NUEVO
+const comoLunesS3 = (b, cambios = {}) => ({
+  ...LUNES_S3.bloques[b],
+  ...(cambios.bloque || {}),
+  ejercicios: LUNES_S3.bloques[b].ejercicios.map(({ nuevo, ...e }) => ({ ...e, ...(cambios[e.id] || {}) }))
+});
+
+const ETAPA6_S5 = {
+  id: "etapa6-fin-de-anio",
+  semana: 5,
+  clave: "etapa6-fin-de-anio-s5",
+  desde: "2026-12-21",
+  etapa: "Etapa 6 · Bloque de fin de año",
+  fechas: "Semana 5 · desde el 21 dic 2026",
+  rirEn: "primera-ultima",
+  reglas: [
+    "<b>Si tenés molestia en la zona lumbar, avisá antes de cargar la barra.</b>",
+    "<b>RIR</b> = cuántas reps más te salían con buena técnica al terminar la serie. El RIR pautado es el mínimo: ninguna serie baja de ese número. <b>Anotá el RIR de la primera serie y el de la última</b> (en el peso muerto rumano, el de las 3).",
+    "Una rep cuenta solo si sale con la misma técnica que las primeras.",
+    "Si cambiás el peso, cambialo también en la app: los kg que anotás pasan solos a la serie siguiente. Cada serie cuenta cuando escribís las reps.",
+    "Descansos con cronómetro. Al final, tocá «Terminar sesión».",
+    "Si aparece dolor lumbar o en una articulación (no cansancio muscular), parás el ejercicio, lo anotás y lo revisamos."
+  ],
+  dias: [
+    // ---------------- LUNES ----------------
+    {
+      nombre: "Lunes · Tren inferior",
+      info: [
+        { titulo: "🎥 Hoy grabás la sentadilla", items: ["La 1.ª y la 4.ª serie, de costado. Cómo hacerlo está en la pantalla del ejercicio."] },
+        siVasJusto([
+          "Primero: Extensión de cuádriceps + curl femoral acostado: 1 ronda en lugar de 2.",
+          "Después: Sentadilla búlgara con mancuernas: 2 series en lugar de 3."
+        ])
+      ],
+      preguntas: [MOLESTIA_LUMBAR],
+      bloques: [
+        comoLunesS3(0),   // 1 · Entrada en calor
+        comoLunesS3(1, {  // 2 · Movilidad específica
+          "sentadilla-profunda-disco": {
+            nota: "Disco de 10 kg adelante, bajás a sentadilla profunda y balanceás suave de un lado al otro. Sin redondear la zona lumbar abajo."
+          }
+        }),
+        comoLunesS3(2, {  // 3 · Activación
+          "elevacion-rodilla-carga-pie": {
+            nota: "Pesa de 4 kg colgada del empeine. Rodilla más alta que la cadera, costillas abajo, tronco quieto."
+          }
+        }),
+        comoLunesS3(3, {  // 4 · Pliometría
+          bloque: { nota: "Pocas reps, todas de calidad. Descansá hasta sentirte listo entre series (~60-90 s)." },
+          "pogo-jumps": { dosis: "2×10" },
+          "salto-cajon": {
+            dosis: "4×3 · cajón de 40 cm",
+            nota: "<b>Saltá lo más fuerte que puedas</b> y caé suave y silencioso; si hace ruido o caés en sentadilla profunda, bajá el cajón. Bajá caminando."
+          },
+          "salto-horizontal-caida": { dosis: "3×3" }
+        }),
+        {
+          nombre: "5 · Fuerza",
+          fase: "principal",
+          principal: true,
+          reglas: [
+            "<b>🎥 Grabá la 1.ª y la 4.ª serie de la sentadilla, completas.</b>",
+            "Celular de costado, apoyado y quieto, a la altura de la cadera.",
+            "Que se vea todo el cuerpo, de los pies a la barra, durante toda la serie.",
+            "Mandáselo a Enzo al terminar."
+          ],
+          ejercicios: [
+            {
+              id: "sentadilla-barra",
+              destacado: true,
+              series: "4",
+              reps: "5",
+              carga: "90 kg en la 1.ª serie",
+              rir: "2",
+              descanso: "3 min",
+              previo: "Aproximaciones (no se anotan): 20 kg × 8 · 45 kg × 5 · 60 kg × 3 · 75 kg × 1. <br><b>Bajá controlado y subí lo más rápido que puedas</b>, sin rebotar abajo y sin despegar los talones. <br><b>Después de la 1.ª serie</b> (¿cuántas te sobraban?): 3 o más → 95 kg · 2 → 90 kg · 1 o menos → 85 kg. <br>Para subir a 95: sin molestia lumbar y con la técnica de siempre. Si con 95 una serie te sale con RIR 1 o menos, volvé a 90 en la siguiente. <br><b>Si en una serie la subida se frena claramente, terminala ahí</b> y anotá cuántas salieron.",
+              indicaciones: [
+                ...ETAPA6.dias[0].bloques[2].ejercicios[0].indicaciones,
+                "Sin rebotar abajo y con los talones siempre apoyados."
+              ],
+              anotar: [
+                { etiqueta: "¿Grabaste la 1.ª y la 4.ª serie?", opciones: ["Sí", "No"] },
+                { etiqueta: "¿Se te frenó la subida en alguna serie?", opciones: ["No", "Sí, en la 1.ª", "Sí, en la 2.ª", "Sí, en la 3.ª", "Sí, en la 4.ª", "Sí, en varias"] }
+              ]
+            },
+            {
+              id: "sentadilla-bulgara-mancuernas",
+              series: "3",
+              reps: "8-10 por pierna",
+              carga: "10 kg c/u",
+              rir: "2",
+              descanso: "90 s",
+              previo: "Si perdés el equilibrio pero la pierna todavía da, apoyate con una mano en un poste. Si no llegás a 8 por pierna, pasá a 7,5 kg.",
+              indicaciones: ETAPA6.dias[0].bloques[2].ejercicios[1].indicaciones
+            },
+            {
+              id: "peso-muerto-rumano-barra",
+              series: "3",
+              reps: "8",
+              carga: "60 kg en la 1.ª serie",
+              rir: "2",
+              rirPorSerie: true,   // la regla se aplica después de cada serie: hace falta el RIR de las 3
+              descanso: "90 s",
+              previo: "<b>Después de cada serie</b> (¿cuántas te sobraban?): 3 o más → subí 5 kg en la siguiente (60 → 65 → 70) · 2 → repetí el peso · 1 o menos → bajá 5 kg. <b>Tope de hoy: 70 kg.</b> <br>Para subir: sin molestia lumbar y con la espalda igual de larga que en la 1.ª serie. <br><b>Acá anotá los kg y el RIR de las 3 series.</b>",
+              indicaciones: [
+                "Bajá lento, cadera hacia atrás y espalda larga, con la barra pegada a las piernas y las rodillas apenas flexionadas.",
+                "Cortá la bajada donde la espalda se empezaría a redondear.",
+                "Subí apretando glúteos. Si la espalda se redondea, cortá la serie."
+              ]
+            },
+            {
+              id: "extension-cuadriceps",
+              grupo: "A1",
+              series: "2",
+              reps: "12-15",
+              carga: "45 kg",
+              rir: "1-2",
+              descanso: "Sin descanso → A2",
+              previo: "Superserie: hacés extensión e inmediatamente curl, y recién ahí descansás 90 s. <br>Si no llegás a 12, bajá a 40 kg en la siguiente.",
+              indicaciones: ["Recorrido completo y la bajada lenta."]
+            },
+            {
+              id: "curl-femoral-acostado",
+              grupo: "A2",
+              series: "2",
+              reps: "12-15",
+              carga: "30 kg",
+              rir: "1-2",
+              descanso: "90 s al terminar el par",
+              previo: "Buscá llegar a 15 en las dos.",
+              indicaciones: ["Va justo después de la extensión, sin pausa.", "Recorrido completo y la bajada lenta."]
+            }
+          ]
+        },
+        comoLunesS3(5)    // 6 · Estiramientos
+      ]
+    }
+  ]
+};
+
 // Lista de etapas y semanas. Al entrar se abre la semana que va por fecha (ver rutinaQueToca).
-const RUTINAS = [ETAPA6_S4, ETAPA6_S3, ETAPA6_S2, ETAPA6, ADAPTACION];
+const RUTINAS = [ETAPA6_S5, ETAPA6_S4, ETAPA6_S3, ETAPA6_S2, ETAPA6, ADAPTACION];
 // RUTINA = la etapa que se está mirando ahora. Cambia con el selector.
 let RUTINA = RUTINAS[0];
 
