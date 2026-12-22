@@ -253,7 +253,7 @@
 <nav class="tabs" id="tabs"></nav>
 <main id="contenido"></main>
 <!-- Número de versión: cambia en cada subida. Sirve para saber si el navegador muestra la última (caché). -->
-<footer class="version">v. 21/12 · 11:20</footer>
+<footer class="version">v. 22/12 · 11:00</footer>
 <!-- Cronómetro de descanso (15/12): aparece solo al anotar las reps de una serie -->
 <div id="descanso" hidden role="status" aria-live="polite">
   <div class="in">
@@ -5029,6 +5029,9 @@ const comoLunesS3 = (b, cambios = {}) => ({
   ejercicios: LUNES_S3.bloques[b].ejercicios.map(({ nuevo, ...e }) => ({ ...e, ...(cambios[e.id] || {}) }))
 });
 
+const MARTES_S4 = ETAPA6_S4.dias.find(d => d.nombre.startsWith("Martes"));
+const ejMartesS4 = id => MARTES_S4.bloques[1].ejercicios.find(e => e.id === id);
+
 const ETAPA6_S5 = {
   id: "etapa6-fin-de-anio",
   semana: 5,
@@ -5124,6 +5127,85 @@ const ETAPA6_S5 = {
           ]
         },
         comoLunesS3(5, { bloque: { nombre: "5 · Estiramientos" } })
+      ]
+    },
+    // ---------------- MARTES ----------------
+    // Mismo calentamiento y estiramientos que el martes de la semana 4. Cambian: banca 4×5 subiendo
+    // rápido, inclinado al segundo lugar (4×8 con 22,5), vuelven las aperturas (sale el cruce de
+    // poleas), paralelas 4×6 entre pecho y tríceps, y tríceps en polea sin bajada a 25 kg.
+    // El trabajo principal va en dos bloques según su objetivo: fuerza (banca) e hipertrofia (el resto).
+    {
+      nombre: "Martes · Pecho y tríceps",
+      objetivo: MARTES_S4.objetivo,
+      reglas: ETAPA6_S4.reglas,   // con la excepción del «al fallo» (las de esta semana no la traen)
+      info: [siVasJusto([
+        "Primero: Aperturas con mancuernas: 2 series en lugar de 3.",
+        "Después: Paralelas: 3 series en lugar de 4."
+      ])],
+      preguntas: [MOLESTIA_LUMBAR],
+      bloques: [
+        MARTES_S4.bloques[0],   // 1 · Entrada en calor
+        {
+          nombre: "2 · Fuerza",
+          fase: "principal",
+          principal: true,
+          ejercicios: [
+            {
+              ...ejMartesS4("press-banca-barra"),
+              reps: "5",
+              previo: "Aproximaciones (no se anotan): barra sola × 10 · 40 kg × 5 · 50 kg × 3 · 60 kg × 1. <br><b>Bajá controlado y subí lo más rápido que puedas</b>, sin rebotar la barra en el pecho. <br><b>Si una serie te sale con RIR 1 o menos</b>, hacé la siguiente con 60 kg. <br>Glúteos apoyados. Nunca al fallo."
+            }
+          ]
+        },
+        {
+          nombre: "3 · Hipertrofia",
+          fase: "principal",
+          principal: true,
+          ejercicios: [
+            {
+              ...ejMartesS4("press-inclinado-mancuernas"),
+              reps: "8",
+              carga: "22,5 kg c/u",
+              previo: "Si no llegás a 8, bajá a 20 kg c/u en la siguiente y buscá 10-12."
+            },
+            {
+              id: "aperturas-mancuernas",
+              series: "3",
+              reps: "12",
+              carga: "15 kg c/u",
+              rir: "2",
+              descanso: "90 s",
+              indicaciones: [
+                "Banco plano.",
+                "Codos apenas flexionados y fijos.",
+                "Bajá lento y sin rebote abajo: ahí el hombro está más expuesto."
+              ]
+            },
+            {
+              ...ejMartesS4("paralelas"),
+              series: "4",
+              reps: "6",
+              rir: "2",
+              previo: "En kg poné 0. Si no llegás a 6 limpias, terminá la serie ahí y anotá cuántas salieron. <br><b>Si te molesta el hombro por delante, cortá y avisá.</b>",
+              indicaciones: [
+                "Bajá controlado hasta que el brazo quede paralelo al piso, igual en todas las reps.",
+                "Tronco algo inclinado hacia adelante."
+              ]
+            },
+            {
+              ...ejMartesS4("triceps-polea-overhead"),
+              indicaciones: ["De espaldas a la polea.", ...ejMartesS4("triceps-polea-overhead").indicaciones]
+            },
+            {
+              ...ejMartesS4("triceps-polea"),
+              reps: "12",
+              previo: "<b>Última serie al fallo</b>, con 35 kg. Fallo = no sale otra rep sin mover los hombros ni el tronco.",
+              indicaciones: ["De frente a la polea.", ...ejMartesS4("triceps-polea").indicaciones],
+              anotar: [{ etiqueta: "Última serie: ¿cuántas salieron?", placeholder: "reps" }]
+            }
+          ]
+        },
+        { ...MARTES_S4.bloques[2], nombre: "4 · Estiramientos" }
       ]
     }
   ]
