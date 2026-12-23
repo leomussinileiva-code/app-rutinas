@@ -114,6 +114,7 @@
     display: block; width: 100%; border: 0; border-radius: 12px; padding: 14px; margin-top: 10px;
     font-size: 16px; font-weight: 600; cursor: pointer; background: var(--acento); color: white;
   }
+  .boton.cronometro { margin-top: 12px; }
   .boton.secundario { background: var(--acento-claro); color: var(--acento); }
   .aviso { font-size: 13px; color: var(--suave); margin: 8px 0 0; }
   /* ---- Modo entrenamiento (24/11/2026) ---- */
@@ -253,7 +254,7 @@
 <nav class="tabs" id="tabs"></nav>
 <main id="contenido"></main>
 <!-- Número de versión: cambia en cada subida. Sirve para saber si el navegador muestra la última (caché). -->
-<footer class="version">v. 23/12 · 02:40</footer>
+<footer class="version">v. 23/12 · 02:50</footer>
 <!-- Cronómetro de descanso (15/12): aparece solo al anotar las reps de una serie -->
 <div id="descanso" hidden role="status" aria-live="polite">
   <div class="in">
@@ -572,7 +573,7 @@ const BIBLIOTECA = {
         "Antebrazos apoyados sobre la fitball y pies atrás, en posición de plancha.",
         "Cuerpo en línea recta y abdomen firme.",
         "Dibujá círculos chicos con los antebrazos moviendo la pelota, como si revolvieras una olla.",
-        "20 s hacia un lado y 20 s hacia el otro."
+        "Hacé los círculos indicados hacia un lado y después hacia el otro."
       ]
     },
     revisar: true
@@ -5313,7 +5314,7 @@ const ETAPA6_S5 = {
           ejercicios: [
             {
               id: "stir-the-pot",
-              dosis: "2 series · 12 círculos por dirección · 60 s de descanso",
+              dosis: "2 series · 12 círculos por dirección · 30-40 s de descanso",
               nota: "Costillas abajo y glúteos apretados. <b>Si la zona lumbar se hunde, terminá la serie ahí.</b>",
               indicaciones: [
                 "Antebrazos en el fitball. Costillas abajo y glúteos apretados.",
@@ -5323,7 +5324,7 @@ const ETAPA6_S5 = {
             },
             {
               id: "recogimiento-rodillas-fitball",
-              dosis: "3 series · 10-12 reps · 60 s de descanso",
+              dosis: "3 series · 10-12 reps · 30-40 s de descanso",
               nota: "Rodillas al pecho moviendo la cadera, sin redondear la espalda.",
               indicaciones: [
                 "Empeines en la pelota.",
@@ -5738,6 +5739,7 @@ function tarjetaSimple(ej, idEj) {
         <summary>Indicaciones</summary>
         <ul>${ej.indicaciones.map(i => `<li>${i}</li>`).join('')}</ul>
       </details>` : ''}
+      ${botonCronometro(ej)}
       ${camposAnotar(ej.anotar, idEj)}
     </div>`;
 }
@@ -5999,6 +6001,8 @@ function mostrarPaso(indice, k) {
   const sesion = sesionDe(indice);
   if (!sesion) return mostrarDia(indice);
   const pasos = pasosDelDia(indice);
+  // El tiempo de un estiramiento no sigue corriendo en el ejercicio siguiente
+  if (descanso && descanso.tipo === 'estiramiento' && k !== pantalla.paso) cerrarDescanso();
   if (k >= pasos.length) return mostrarCierre(indice);
   k = Math.max(0, k);
   const juntos = grupoDePantalla(pasos, k);   // [k] o, en una superserie, [k, k+1…]
@@ -6618,6 +6622,41 @@ function iniciarDescanso(idCampo) {
   document.getElementById('descanso').hidden = false;
   tictac();
 }
+// CRONÓMETRO EN CORE Y ESTIRAMIENTOS (23/12): ahí no se anotan reps, así que se arranca con un botón.
+// - Estiramiento: cuenta lo que se sostiene ("30 s por lado" → 30 s, una vez por lado).
+// - Core: cuenta el descanso, si la dosis o la nota dicen "30-40 s de descanso" (usa el mínimo del rango).
+function cronometroSimple(ej) {
+  if (ej.categoria === 'estiramiento') {
+    const m = String(ej.dosis || '').match(/^(\d+)(-\d+)? s\b/);
+    return m && { seg: parseInt(m[1]), etiqueta: m[0], tipo: 'estiramiento' };
+  }
+  if (ej.categoria === 'core') {
+    const m = `${ej.dosis || ''} ${ej.nota || ''}`.match(/(\d+)(-\d+)? s de descanso/);
+    return m && { seg: parseInt(m[1]), etiqueta: m[0].replace(' de descanso', ''), tipo: 'core' };
+  }
+  return null;
+}
+function botonCronometro(ej) {
+  const c = cronometroSimple(ej);
+  if (!c) return '';
+  const texto = c.tipo === 'core' ? `⏱ Descanso · ${c.etiqueta}` : `⏱ Empezar ${c.etiqueta}`;
+  const ayuda = c.tipo === 'core' ? 'Tocalo al terminar cada serie.'
+    : /por|cada/.test(ej.dosis) ? 'Tocalo de nuevo para el otro lado.' : '';
+  return `<button type="button" class="boton secundario cronometro" onclick="iniciarCronometro(${c.seg}, '${c.tipo}', '${c.etiqueta}')">${texto}</button>
+      ${ayuda ? `<p class="ayuda-registro">${ayuda}</p>` : ''}`;
+}
+function iniciarCronometro(seg, tipo, etiqueta) {
+  if (pantalla.tipo !== 'paso') return;
+  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+  descanso = {
+    fin: Date.now() + seg * 1000, aviso: false, tipo,
+    texto: `${tipo === 'core' ? 'Descanso' : 'Sostené'} · ${etiqueta}`,
+    listo: tipo === 'core' ? undefined : '¡Listo! Soltá despacio'
+  };
+  document.body.classList.add('con-descanso');
+  document.getElementById('descanso').hidden = false;
+  tictac();
+}
 function sumarDescanso(seg) { if (descanso) { descanso.fin = Math.max(descanso.fin, Date.now()) + seg * 1000; descanso.aviso = false; tictac(); } }
 function cerrarDescanso() {
   descanso = null;
@@ -6640,7 +6679,7 @@ function tictac() {
   const caja = document.getElementById('descanso');
   const listo = resta <= 0;
   caja.classList.toggle('listo', listo);
-  document.getElementById('descanso-texto').textContent = listo ? '¡Listo! A la siguiente serie' : descanso.texto;
+  document.getElementById('descanso-texto').textContent = listo ? (descanso.listo || '¡Listo! A la siguiente serie') : descanso.texto;
   const abs = Math.abs(resta);
   document.getElementById('descanso-tiempo').textContent = `${listo && abs ? '+' : ''}${Math.floor(abs / 60)}:${String(abs % 60).padStart(2, '0')}`;
   if (listo && !descanso.aviso) {
