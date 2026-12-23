@@ -253,7 +253,7 @@
 <nav class="tabs" id="tabs"></nav>
 <main id="contenido"></main>
 <!-- Número de versión: cambia en cada subida. Sirve para saber si el navegador muestra la última (caché). -->
-<footer class="version">v. 22/12 · 11:00 · prueba</footer>
+<footer class="version">v. 23/12 · 02:40 · prueba</footer>
 <!-- Cronómetro de descanso (15/12): aparece solo al anotar las reps de una serie -->
 <div id="descanso" hidden role="status" aria-live="polite">
   <div class="in">
@@ -5032,6 +5032,9 @@ const comoLunesS3 = (b, cambios = {}) => ({
 const MARTES_S4 = ETAPA6_S4.dias.find(d => d.nombre.startsWith("Martes"));
 const ejMartesS4 = id => MARTES_S4.bloques[1].ejercicios.find(e => e.id === id);
 
+const MIERCOLES_S3 = ETAPA6_S3.dias.find(d => d.nombre.startsWith("Miércoles"));
+const JUEVES_S4 = ETAPA6_S4.dias.find(d => d.nombre.startsWith("Jueves"));
+
 const ETAPA6_S5 = {
   id: "etapa6-fin-de-anio",
   semana: 5,
@@ -5206,6 +5209,141 @@ const ETAPA6_S5 = {
           ]
         },
         { ...MARTES_S4.bloques[2], nombre: "4 · Estiramientos" }
+      ]
+    },
+    // ---------------- MIÉRCOLES (23/12) ----------------
+    // Esta semana el miércoles no es corrida: la reemplaza espalda + bíceps + core.
+    {
+      nombre: "Miércoles · Espalda, bíceps y core",
+      reglas: JUEVES_S4.reglas,   // mismas consignas que el documento + aviso de kg que pasan solos + regla de dolor
+      info: [siVasJusto([
+        "Primero: Curl con barra EZ + curl inclinado: 2 rondas en lugar de 3.",
+        "Después: Recogimiento de rodillas en fitball: 2 series en lugar de 3."
+      ])],
+      preguntas: [MOLESTIA_LUMBAR],
+      bloques: [
+        {
+          nombre: "1 · Entrada en calor",
+          fase: "entrada_en_calor",
+          ejercicios: [
+            { id: "remo-ergometro", dosis: "5 min", nota: "Suave, a un ritmo en el que puedas hablar." },
+            { id: "gato-vaca", dosis: "5 ciclos", nota: "Suave, sin forzar el final del rango." },
+            { id: "pull-apart-banda", dosis: "× 12" },
+            {
+              id: "activacion-dorsal-banda",
+              dosis: "× 12",
+              nota: "Brazos estirados: bajá los hombros y llevá las manos a los bolsillos. Los codos no se doblan.",
+              indicaciones: MIERCOLES_S3.bloques[1].ejercicios.find(e => e.id === "activacion-dorsal-banda").indicaciones
+            }
+          ]
+        },
+        {
+          nombre: "2 · Fuerza",
+          fase: "principal",
+          principal: true,
+          ejercicios: [
+            {
+              id: "remo-pecho-apoyado-mancuernas",
+              destacado: true,
+              series: "4",
+              reps: "8-10",
+              carga: "20 kg c/u",
+              rir: "2",
+              descanso: "90 s",
+              previo: "Aproximaciones (no se anotan): 10 kg c/u × 10 · 15 kg c/u × 5. <br><b>Si en la 1.ª serie no llegás a 8</b>, pasá a 17,5 kg c/u.",
+              indicaciones: [
+                "Banco a 30-45°, agarre neutro (palmas mirándose), codos pegados.",
+                "El pecho no se despega del banco."
+              ]
+            },
+            {
+              id: "dominadas-supinas",
+              series: "4",
+              reps: "6",
+              carga: "Peso corporal",
+              rir: "1-2",
+              descanso: "2 min",
+              previo: "En kg poné 0. Si no llegás a 6 limpias, terminá la serie con banda de asistencia y anotá abajo cuántas salieron sin ayuda.",
+              indicaciones: [
+                "Palmas hacia vos, agarre al ancho de hombros.",
+                "Arrancá con los brazos estirados y los hombros lejos de las orejas.",
+                "Subí el pecho hacia la barra sin balancearte y bajá controlado."
+              ],
+              anotar: [
+                { etiqueta: "¿Cuántas salieron sin ayuda en cada serie?", placeholder: "ej.: 6 · 6 · 5 · 4" }
+              ]
+            },
+            {
+              id: "remo-polea-baja-barra-ancha",
+              series: "3",
+              reps: "10-12",
+              carga: "45 kg en la 1.ª serie",
+              rir: "2",
+              descanso: "90 s",
+              previo: "<b>Después de la 1.ª serie</b> (¿cuántas te sobraban?): 3 o más → 50 kg · 2 → 45 kg · 1 o menos → 40 kg.",
+              indicaciones: ["Tronco quieto, espalda larga."]
+            },
+            {
+              id: "curl-barra-ez",
+              grupo: "A1",
+              series: "3",
+              reps: "8-12",
+              carga: "25 kg",
+              rir: "2",
+              descanso: "Sin descanso → A2",
+              previo: "Superserie: hacés A1 y pasás directo a A2, sin descanso; descansás 90 s después de A2.",
+              indicaciones: ["Codos quietos, sin balancear el tronco."]
+            },
+            {
+              id: "curl-inclinado-mancuernas",
+              grupo: "A2",
+              series: "3",
+              reps: "10-12",
+              carga: "10 kg c/u",
+              rir: "1-2",
+              descanso: "90 s al terminar el par",
+              indicaciones: ["Respaldo a 45-60°, brazos colgando por detrás del cuerpo.", "Bajá lento hasta estirar."]
+            }
+          ]
+        },
+        {
+          nombre: "3 · Core",
+          fase: "complementario",
+          nota: "Si sentís molestia en la zona lumbar en cualquiera de los dos, cortá y avisá.",
+          ejercicios: [
+            {
+              id: "stir-the-pot",
+              dosis: "2 series · 12 círculos por dirección · 60 s de descanso",
+              nota: "Costillas abajo y glúteos apretados. <b>Si la zona lumbar se hunde, terminá la serie ahí.</b>",
+              indicaciones: [
+                "Antebrazos en el fitball. Costillas abajo y glúteos apretados.",
+                "Círculos lentos: se mueven los brazos, la cadera no.",
+                "Si la zona lumbar se hunde, terminá la serie ahí."
+              ]
+            },
+            {
+              id: "recogimiento-rodillas-fitball",
+              dosis: "3 series · 10-12 reps · 60 s de descanso",
+              nota: "Rodillas al pecho moviendo la cadera, sin redondear la espalda.",
+              indicaciones: [
+                "Empeines en la pelota.",
+                "Rodillas al pecho moviendo la cadera, sin redondear la espalda.",
+                "Volvé en 2-3 s y frená antes de que la zona lumbar se hunda."
+              ]
+            }
+          ]
+        },
+        {
+          nombre: "4 · Estiramientos",
+          fase: "estiramientos",
+          nota: "30 s cada uno.",
+          ejercicios: [
+            { id: "estiramiento-dorsal-banco", dosis: "30 s" },
+            { id: "estiramiento-biceps-pared", dosis: "30 s por brazo" },
+            { id: "estiramiento-flexor-cadera", dosis: "30 s por lado" },
+            { id: "estiramiento-postura-nino", dosis: "30 s" }
+          ]
+        }
       ]
     }
   ]
