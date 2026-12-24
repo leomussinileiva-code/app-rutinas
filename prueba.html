@@ -254,7 +254,7 @@
 <nav class="tabs" id="tabs"></nav>
 <main id="contenido"></main>
 <!-- Número de versión: cambia en cada subida. Sirve para saber si el navegador muestra la última (caché). -->
-<footer class="version">v. 23/12 · 02:50 · prueba</footer>
+<footer class="version">v. 24/12 · 11:25 · prueba</footer>
 <!-- Cronómetro de descanso (15/12): aparece solo al anotar las reps de una serie -->
 <div id="descanso" hidden role="status" aria-live="polite">
   <div class="in">
@@ -5034,7 +5034,6 @@ const MARTES_S4 = ETAPA6_S4.dias.find(d => d.nombre.startsWith("Martes"));
 const ejMartesS4 = id => MARTES_S4.bloques[1].ejercicios.find(e => e.id === id);
 
 const MIERCOLES_S3 = ETAPA6_S3.dias.find(d => d.nombre.startsWith("Miércoles"));
-const JUEVES_S4 = ETAPA6_S4.dias.find(d => d.nombre.startsWith("Jueves"));
 
 const ETAPA6_S5 = {
   id: "etapa6-fin-de-anio",
@@ -5216,7 +5215,7 @@ const ETAPA6_S5 = {
     // Esta semana el miércoles no es corrida: la reemplaza espalda + bíceps + core.
     {
       nombre: "Miércoles · Espalda, bíceps y core",
-      reglas: JUEVES_S4.reglas,   // mismas consignas que el documento + aviso de kg que pasan solos + regla de dolor
+      reglas: MIERCOLES_S3.reglas,   // consignas del documento, con la excepción del «al fallo» (curl 21) + aviso de kg que pasan solos + regla de dolor
       info: [siVasJusto([
         "Primero: Curl con barra EZ + curl inclinado: 2 rondas en lugar de 3.",
         "Después: Recogimiento de rodillas en fitball: 2 series en lugar de 3."
@@ -5304,7 +5303,9 @@ const ETAPA6_S5 = {
               rir: "1-2",
               descanso: "90 s al terminar el par",
               indicaciones: ["Respaldo a 45-60°, brazos colgando por detrás del cuerpo.", "Bajá lento hasta estirar."]
-            }
+            },
+            // Agregado el 24/12: 2 × 21, igual que el 9/12 (esa sesión no quedó registrada)
+            MIERCOLES_S3.bloques[2].ejercicios.find(e => e.id === "curl-21-barra-ez")
           ]
         },
         {
